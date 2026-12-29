@@ -13,6 +13,8 @@ const LEVEL_NAMES: Array[String] = ["Relaxed", "Sharp", "Hard"]
 const PLANS_KEPT := 5
 const PLAN_LENGTH := 6
 const TRAP_RISK := 1.2
+## What it's worth to leave the other side a spark short.
+const EBB_VALUE := 1.2
 ## What Hard thinks an unseen card, and an evolution ready for one of its creatures, are worth.
 const CARD_VALUE := 1.2
 const EVOLUTION_VALUE := 2.0
@@ -60,7 +62,8 @@ static func _score(m: MatchState, side: int) -> float:
 		return 1000.0 if m.winner == side else -1000.0
 	var me := m.players[side]
 	var foe := m.players[1 - side]
-	var total := (me.health - foe.health) * 2 + me.hand.size() * 1.2 + me.spark * 0.1
+	var total := (me.health - foe.health) * 2 + me.hand.size() * 1.2 + me.spark * 0.1 \
+			+ (foe.ebbed - me.ebbed) * EBB_VALUE
 	for i in MatchState.LANES:
 		var mine := me.lanes[i]
 		var theirs := foe.lanes[i]
@@ -176,7 +179,7 @@ static func _describe(m: MatchState, side: int) -> String:
 	var me := m.players[side]
 	var hand := me.hand.duplicate()
 	hand.sort()
-	var parts := [me.spark, me.shifted, hand, me.traps, m.players[1 - side].health]
+	var parts := [me.spark, me.shifted, hand, me.traps, m.players[1 - side].health, m.players[1 - side].ebbed]
 	for p in m.players:
 		for k in p.lanes:
 			parts.append([k.uid, k.card.id, k.damage, k.shield, k.burn, k.rooted, k.guarding, k.attacked_turn] if k else [])
@@ -205,7 +208,7 @@ static func _plan_value(m: MatchState, side: int) -> float:
 static func _worst_reply(me: PlayerState, foe: PlayerState) -> float:
 	# Best {harm, health lost} for each amount of spark spent so far.
 	var totals: Dictionary[int, Vector2] = {0: Vector2.ZERO}
-	var spark := mini(MatchState.MAX_SPARK, foe.spark_cap + 1)
+	var spark := mini(MatchState.MAX_SPARK, foe.spark_cap + 1) - foe.ebbed
 	for lane in MatchState.LANES:
 		var attacker := foe.lanes[lane]
 		if attacker == null or attacker.rooted:

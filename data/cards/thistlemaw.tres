@@ -26,8 +26,9 @@ burn = 0
 root = false
 splash = 0
 shield = 0
-heal = 2
+heal = 0
 draw = 0
+tend = 1
 
 [resource]
 script = ExtResource("4_x6hx6")

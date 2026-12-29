@@ -58,6 +58,11 @@ Burn: takes that much damage at the end of its owner's turn, then drops by 1.
 Root: can't attack or move on its next turn.
 Shield: soaks up that much damage before health.
 Splash: also hits creatures in neighbouring lanes.
+Stoke (Cinder): extra damage to a creature that's already burning.
+Tend (Bloom): heals all your creatures.
+Ram (Stone): adds the attacker's own Shield to the damage.
+Drift (Gale): you may change lanes once more this turn.
+Ebb (Tide): the other side has less spark on its next turn.
 
 [b]Decks[/b]
 {size} cards, up to {copies} copies of each, with at least {firsts} first-form creatures. If your deck runs out, each draw costs 1 more health than the last.

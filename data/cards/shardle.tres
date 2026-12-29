@@ -28,6 +28,7 @@ splash = 0
 shield = 0
 heal = 0
 draw = 0
+ram = true
 
 [resource]
 script = ExtResource("4_q4er6")

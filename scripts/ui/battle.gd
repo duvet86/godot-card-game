@@ -302,7 +302,14 @@ func _preview(lane: int, index: int) -> void:
 	if foe.guarding:
 		why = " (halved, it's guarding)"
 	elif damage > move.damage:
-		why = " (+%d because %s beats %s)" % [damage - move.damage, kith.card.element_name(), foe.card.element_name()]
+		var reasons: PackedStringArray = []
+		if CardData.BEATS[kith.card.element] == foe.card.element:
+			reasons.append("%s beats %s" % [kith.card.element_name(), foe.card.element_name()])
+		if move.stoke and foe.burn:
+			reasons.append("it's burning")
+		if move.ram and kith.shield:
+			reasons.append("it adds its Shield")
+		why = " (+%d because %s)" % [damage - move.damage, " and ".join(reasons)]
 	var ending := ""
 	if knockout:
 		ending = " Knocks it out%s." % ("" if foe.guarding else ", and your rival loses %d health" % foe.card.form)
@@ -476,6 +483,9 @@ func _show_events() -> void:
 					%Reveal.present(Cards.find(e.card), "%s final form" % ("Your" if e.side == YOU else "Rival's"))
 			"hit":
 				_float("-%d" % e.amount if e.amount else "Blocked", _zone(e.side, e.lane).get_global_rect().get_center(), impact)
+			"ebb":
+				var bar: Control = %YourBar if e.side == YOU else %RivalBar
+				_float("-%d spark next turn" % e.amount, bar.global_position + Vector2(330, 20 if e.side == YOU else 75), impact)
 			"health":
 				var bar: Control = %YourBar if e.side == YOU else %RivalBar
 				_float("-%d" % e.amount, bar.global_position + Vector2(190, 20), impact)

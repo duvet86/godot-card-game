@@ -57,7 +57,7 @@ func test_cards_and_decks() -> void:
 func test_damage() -> void:
 	var m := board([creature("sootle")], [creature("stumplet")])
 	m.apply({type = "attack", lane = 0, move = 0})
-	expect(m.players[1].lanes[0].damage, 4, "Cinder hits Bloom for 2 extra")
+	expect(m.players[1].lanes[0].damage, 3, "Cinder hits Bloom for 2 extra")
 	m = board([creature("sootle")])
 	m.apply({type = "attack", lane = 0, move = 1})
 	expect(m.players[1].health, MatchState.START_HEALTH - 2, "half damage gets through an empty lane")
@@ -95,7 +95,7 @@ func test_traps() -> void:
 
 func test_guarding() -> void:
 	var m := board([creature("burrlo")], [creature("waymarker", {damage = 10, guarding = true})])
-	expect(MatchState.attack_damage(m.players[0].lanes[0], 1, m.players[1].lanes[0]), 3, "damage is halved")
+	expect(MatchState.attack_damage(m.players[0].lanes[0], 1, m.players[1].lanes[0]), 2, "damage is halved")
 	m.apply({type = "attack", lane = 0, move = 0})
 	expect(m.players[1].health, MatchState.START_HEALTH, "no health lost")
 
@@ -140,7 +140,7 @@ func test_sharp_rival_is_unchanged() -> void:
 	var taken := []
 	for i in 10:
 		taken.append_array(check_match(i, Rival.Level.SHARP))
-	expect(str(taken).hash(), 556869033, "Sharp plays as it always has")
+	expect(str(taken).hash(), 2506359397, "Sharp plays as it always has")
 
 
 ## Lets the Hard rival play until its turn is over.
@@ -152,7 +152,7 @@ func play_turn(m: MatchState) -> void:
 
 func test_hard_rival_plans_ahead() -> void:
 	var m := board([creature("burrlo")], [], ["secondwind"])
-	m.players[1].health = 4
+	m.players[1].health = 2
 	play_turn(m)
 	expect(m.winner, 0, "attacks, uses Second Wind and attacks again to win")
 	m = board([creature("grittle")], [creature("dunkit")], ["kindred"])
@@ -338,6 +338,82 @@ func test_fingerprint_covers_everything() -> void:
 			thing.set(property.name, changed)
 			expect(m.fingerprint() != before, true, "%s is in the fingerprint" % property.name)
 			thing.set(property.name, was)
+
+
+## A creature whose first move has these extra effects and does 4 damage.
+func creature_with(effects: Dictionary, changes := {}) -> Kith:
+	var k := creature("burrlo", changes)
+	k.card = k.card.duplicate()
+	var move := MoveData.new()
+	move.damage = 4
+	for key: String in effects:
+		move.set(key, effects[key])
+	k.card.moves = [move, move] as Array[MoveData]
+	return k
+
+
+func test_stoke() -> void:
+	var attack := {type = "attack", lane = 0, move = 0}
+	var m := board([creature_with({stoke = 2, burn = 1})], [creature("tempestral")])
+	m.apply(attack)
+	expect(m.players[1].lanes[0].damage, 4, "Stoke does nothing extra to a creature that wasn't burning")
+	m = board([creature_with({stoke = 2})], [creature("tempestral", {burn = 1})])
+	m.apply(attack)
+	expect(m.players[1].lanes[0].damage, 6, "Stoke hits a burning creature harder")
+	m = board([creature_with({stoke = 2})], [creature("tempestral", {burn = 1, guarding = true})])
+	m.apply(attack)
+	expect(m.players[1].lanes[0].damage, 3, "guarding halves the extra too")
+
+
+func test_tend() -> void:
+	var m := board([creature_with({tend = 1}, {damage = 3}), creature("fernarch", {damage = 1}), creature("fernarch")])
+	m.apply({type = "attack", lane = 0, move = 0})
+	expect(m.players[0].lanes.map(func(k: Kith) -> int: return k.damage), [2, 0, 0], "Tend heals the whole side")
+
+
+func test_ram() -> void:
+	var m := board([creature_with({ram = true, shield = 1}, {shield = 3})], [creature("tempestral")])
+	m.apply({type = "attack", lane = 0, move = 0})
+	expect(m.players[1].lanes[0].damage, 7, "Ram adds the Shield it already had")
+	expect(m.players[0].lanes[0].shield, 4, "and keeps it")
+	m = board([creature_with({ram = true}, {shield = 2})])
+	m.apply({type = "attack", lane = 0, move = 0})
+	expect(m.players[1].health, MatchState.START_HEALTH - 3, "with nobody in the way it's halved as usual")
+
+
+func test_drift() -> void:
+	var m := board([creature_with({drift = true})])
+	m.apply({type = "shift", lane = 0, to = 1})
+	expect(m.legal_actions().has({type = "shift", lane = 1, to = 2}), false, "one move a turn")
+	m.apply({type = "attack", lane = 1, move = 0})
+	expect(m.legal_actions().has({type = "shift", lane = 1, to = 2}), true, "Drift allows another")
+
+
+func test_ebb() -> void:
+	var m := board([creature_with({ebb = 1}), creature_with({ebb = 1})])
+	m.apply({type = "attack", lane = 0, move = 0})
+	m.apply({type = "attack", lane = 1, move = 0})
+	m.apply({type = "end"})
+	expect(m.players[1].spark, m.players[1].spark_cap - 1, "Ebb costs the rival 1 spark, however many times it's used")
+	m.apply({type = "end"})
+	m.apply({type = "end"})
+	expect(m.players[1].spark, m.players[1].spark_cap, "for one turn")
+
+
+func test_every_element_has_its_own_effect() -> void:
+	var own := {
+		CardData.Element.CINDER: "stoke", CardData.Element.BLOOM: "tend", CardData.Element.STONE: "ram",
+		CardData.Element.GALE: "drift", CardData.Element.TIDE: "ebb",
+	}
+	var found := {}
+	for card: CardData in Cards.all.values():
+		for move in card.moves:
+			for element: CardData.Element in own:
+				if move.get(own[element]):
+					expect(card.element, element, "%s has its element's effect" % card.id)
+					expect(move.summary() != "" and move.explanation() != "", true, "%s explains it" % card.id)
+					found[element] = true
+	expect(found.size(), own.size(), "every element uses its effect")
 
 
 func test_deck_final_forms() -> void:

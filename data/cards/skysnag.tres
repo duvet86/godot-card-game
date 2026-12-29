@@ -28,6 +28,7 @@ splash = 0
 shield = 0
 heal = 0
 draw = 1
+drift = true
 
 [resource]
 script = ExtResource("4_86pn5")

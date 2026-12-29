@@ -73,7 +73,7 @@ func copy() -> MatchState:
 func fingerprint() -> int:
 	var parts := [turn, active, winner, _rng]
 	for p in players:
-		parts.append([p.health, p.spark, p.spark_cap, p.fatigue, p.shifted, p.deck, p.hand, p.discard, p.traps])
+		parts.append([p.health, p.spark, p.spark_cap, p.fatigue, p.shifted, p.ebbed, p.deck, p.hand, p.discard, p.traps])
 		for k in p.lanes:
 			parts.append([k.card.id, k.forms, k.damage, k.shield, k.burn, k.rooted, k.rooted_until, k.guarding,
 					k.played_turn, k.evolved_turn, k.attacked_turn] if k else [])
@@ -95,8 +95,12 @@ func restore(earlier: MatchState) -> void:
 ## reaches the other player's health.
 static func attack_damage(attacker: Kith, move: int, defender: Kith) -> int:
 	var base := attacker.card.moves[move].damage
+	if attacker.card.moves[move].ram:
+		base += attacker.shield
 	if defender == null:
 		return ceili(base / 2.0)
+	if defender.burn > 0:
+		base += attacker.card.moves[move].stoke
 	if CardData.BEATS[attacker.card.element] == defender.card.element:
 		base += ELEMENT_BONUS
 	return ceili(base / 2.0) if defender.guarding else base
@@ -283,6 +287,15 @@ func _attack(lane: int, move_index: int) -> void:
 				_hurt(other, near, move.splash)
 	attacker.damage = maxi(0, attacker.damage - move.heal)
 	attacker.shield += move.shield
+	if move.tend:
+		for k in me.lanes:
+			if k:
+				k.damage = maxi(0, k.damage - move.tend)
+	if move.drift:
+		me.shifted = false
+	if move.ebb > players[other].ebbed:
+		players[other].ebbed = move.ebb
+		events.append({type = "ebb", side = other, amount = move.ebb})
 	if move.draw and winner == -1:
 		_draw(side, move.draw)
 
@@ -374,7 +387,10 @@ func _start_turn() -> void:
 	turn += 1
 	var p := players[active]
 	p.spark_cap = mini(MAX_SPARK, p.spark_cap + 1)
-	p.spark = p.spark_cap
+	p.spark = maxi(0, p.spark_cap - p.ebbed)
+	if p.ebbed:
+		_say("%s: Ebb, %d less spark this turn." % [p.name, p.ebbed])
+		p.ebbed = 0
 	p.shifted = false
 	for k in p.lanes:
 		if k:

@@ -14,6 +14,18 @@ extends Resource
 @export_range(0, 10) var heal := 0
 @export_range(0, 5) var draw := 0
 
+@export_group("One element only")
+## Cinder: extra damage to a creature that is already burning.
+@export_range(0, 10) var stoke := 0
+## Bloom: heals every creature on the attacker's side.
+@export_range(0, 10) var tend := 0
+## Stone: adds the attacker's own Shield to the damage.
+@export var ram := false
+## Gale: lets the attacker's side change lanes once more this turn.
+@export var drift := false
+## Tide: spark the other side goes without next turn.
+@export_range(0, 5) var ebb := 0
+
 
 ## Short list for a card or button, such as "Burn 2, Splash 1".
 func summary() -> String:
@@ -24,6 +36,11 @@ func summary() -> String:
 	if shield: parts.append("Shield %d" % shield)
 	if heal: parts.append("Heal %d" % heal)
 	if draw: parts.append("Draw %d" % draw)
+	if stoke: parts.append("Stoke %d" % stoke)
+	if tend: parts.append("Tend %d" % tend)
+	if ram: parts.append("Ram")
+	if drift: parts.append("Drift")
+	if ebb: parts.append("Ebb %d" % ebb)
 	return ", ".join(parts)
 
 
@@ -36,4 +53,9 @@ func explanation() -> String:
 	if shield: parts.append("Shield soaks up damage before health does.")
 	if heal: parts.append("Healing goes to the attacker.")
 	if draw: parts.append("You also draw a card.")
+	if stoke: parts.append("Stoke does %d more damage to a burning creature." % stoke)
+	if tend: parts.append("Tend heals all your creatures by %d." % tend)
+	if ram: parts.append("Ram adds the attacker's own Shield to the damage.")
+	if drift: parts.append("Drift lets you change lanes once more this turn.")
+	if ebb: parts.append("Ebb leaves the other side %d less spark next turn." % ebb)
 	return " ".join(parts)

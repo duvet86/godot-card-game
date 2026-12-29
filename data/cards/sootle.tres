@@ -9,8 +9,8 @@
 script = ExtResource("2_uunbf")
 name = "Flutter"
 cost = 0
-damage = 2
-burn = 0
+damage = 1
+burn = 2
 root = false
 splash = 0
 shield = 0
@@ -28,6 +28,7 @@ splash = 0
 shield = 0
 heal = 0
 draw = 0
+stoke = 2
 
 [resource]
 script = ExtResource("4_4yhfs")
@@ -39,7 +40,7 @@ picture = ExtResource("3_uaglp")
 element = 1
 form = 1
 evolves_from = ""
-health = 6
+health = 7
 moves = Array[ExtResource("2_uunbf")]([SubResource("Resource_0aer0"), SubResource("Resource_l3fmt")])
 effect = 0
 target = 0

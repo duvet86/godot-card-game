@@ -9,8 +9,8 @@
 script = ExtResource("2_aowr7")
 name = "Singe"
 cost = 0
-damage = 3
-burn = 0
+damage = 2
+burn = 2
 root = false
 splash = 0
 shield = 0
@@ -28,6 +28,7 @@ splash = 0
 shield = 0
 heal = 0
 draw = 0
+stoke = 2
 
 [resource]
 script = ExtResource("4_lh4jm")
@@ -39,7 +40,7 @@ picture = ExtResource("3_da1ei")
 element = 1
 form = 2
 evolves_from = "sootle"
-health = 9
+health = 10
 moves = Array[ExtResource("2_aowr7")]([SubResource("Resource_ruksv"), SubResource("Resource_d4y1i")])
 effect = 0
 target = 0
