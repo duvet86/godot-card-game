@@ -1,0 +1,278 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/battle.gd" id="1_4k1nj"]
+[ext_resource type="PackedScene" path="res://scenes/ui/zone.tscn" id="2_f4pi3"]
+[ext_resource type="Script" path="res://scripts/ui/zone.gd" id="3_yahae"]
+[ext_resource type="PackedScene" path="res://scenes/ui/status_bar.tscn" id="4_v7i3o"]
+[ext_resource type="Script" path="res://scripts/ui/status_bar.gd" id="5_66ngm"]
+[ext_resource type="PackedScene" path="res://scenes/ui/reveal.tscn" id="6_03edq"]
+[ext_resource type="Script" path="res://scripts/ui/reveal.gd" id="7_22uqi"]
+
+[node name="Battle" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1_4k1nj")
+
+[node name="DropArea" type="Control" parent="."]
+unique_name_in_owner = true
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 48.0
+offset_bottom = -270.0
+
+[node name="Zones" type="Control" parent="."]
+unique_name_in_owner = true
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="YourLane1" type="Control" parent="Zones" instance=ExtResource("2_f4pi3")]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 210.0
+offset_top = 300.0
+offset_right = 490.0
+offset_bottom = 530.0
+script = ExtResource("3_yahae")
+
+[node name="YourLane2" type="Control" parent="Zones" instance=ExtResource("2_f4pi3")]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 500.0
+offset_top = 300.0
+offset_right = 780.0
+offset_bottom = 530.0
+script = ExtResource("3_yahae")
+lane = 1
+
+[node name="YourLane3" type="Control" parent="Zones" instance=ExtResource("2_f4pi3")]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 790.0
+offset_top = 300.0
+offset_right = 1070.0
+offset_bottom = 530.0
+script = ExtResource("3_yahae")
+lane = 2
+
+[node name="RivalLane1" type="Control" parent="Zones" instance=ExtResource("2_f4pi3")]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 210.0
+offset_top = 52.0
+offset_right = 490.0
+offset_bottom = 282.0
+script = ExtResource("3_yahae")
+side = 1
+
+[node name="RivalLane2" type="Control" parent="Zones" instance=ExtResource("2_f4pi3")]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 500.0
+offset_top = 52.0
+offset_right = 780.0
+offset_bottom = 282.0
+script = ExtResource("3_yahae")
+side = 1
+lane = 1
+
+[node name="RivalLane3" type="Control" parent="Zones" instance=ExtResource("2_f4pi3")]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 790.0
+offset_top = 52.0
+offset_right = 1070.0
+offset_bottom = 282.0
+script = ExtResource("3_yahae")
+side = 1
+lane = 2
+
+[node name="RivalBar" type="HBoxContainer" parent="." instance=ExtResource("4_v7i3o")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 18.0
+offset_top = 7.0
+offset_right = 18.0
+offset_bottom = 7.0
+theme_override_constants/separation = 9
+script = ExtResource("5_66ngm")
+
+[node name="Prompt" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -286.0
+offset_bottom = -222.0
+theme_type_variation = &"Shade"
+
+[node name="Row" type="HBoxContainer" parent="Prompt"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="YourBar" type="HBoxContainer" parent="Prompt/Row" instance=ExtResource("4_v7i3o")]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 9
+script = ExtResource("5_66ngm")
+
+[node name="HintBox" type="PanelContainer" parent="Prompt/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_type_variation = &"Hint"
+
+[node name="Hint" type="Label" parent="Prompt/Row/HintBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"HintText"
+text = "Hint"
+autowrap_mode = 2
+max_lines_visible = 3
+
+[node name="UseCard" type="Button" parent="Prompt/Row"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"Primary"
+text = "Use card"
+
+[node name="Undo" type="Button" parent="Prompt/Row"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+text = "Undo"
+
+[node name="EndTurn" type="Button" parent="Prompt/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 50)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 15
+text = "End turn"
+
+[node name="HandShelf" type="PanelContainer" parent="."]
+layout_mode = 0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -222.0
+theme_type_variation = &"Shade"
+
+[node name="Hand" type="HBoxContainer" parent="HandShelf"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="LogPanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -330.0
+offset_top = 54.0
+offset_right = -10.0
+offset_bottom = -292.0
+theme_type_variation = &"PopupBox"
+
+[node name="Log" type="RichTextLabel" parent="LogPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 14
+bbcode_enabled = true
+
+[node name="Floats" type="Control" parent="."]
+unique_name_in_owner = true
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="BannerMiddle" type="CenterContainer" parent="."]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 48.0
+offset_bottom = -290.0
+mouse_filter = 2
+
+[node name="Banner" type="Label" parent="BannerMiddle"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"Banner"
+text = "Your turn"
+
+[node name="Reveal" type="Control" parent="." instance=ExtResource("6_03edq")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("7_22uqi")
+
+[node name="Result" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.027451, 0.0745098, 0.0705882, 0.8)
+
+[node name="Middle" type="CenterContainer" parent="Result"]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Box" type="PanelContainer" parent="Result/Middle"]
+layout_mode = 2
+theme_type_variation = &"ResultBox"
+
+[node name="Rows" type="VBoxContainer" parent="Result/Middle/Box"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="ResultTitle" type="Label" parent="Result/Middle/Box/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Title"
+text = "You won!"
+
+[node name="ResultText" type="Label" parent="Result/Middle/Box/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "The match lasted 20 turns."
+
+[node name="Buttons" type="HBoxContainer" parent="Result/Middle/Box/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Again" type="Button" parent="Result/Middle/Box/Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Primary"
+text = "Play again"
+
+[node name="ChangeDecks" type="Button" parent="Result/Middle/Box/Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Change decks"
+
+[node name="RivalTimer" type="Timer" parent="."]
+unique_name_in_owner = true
+one_shot = true

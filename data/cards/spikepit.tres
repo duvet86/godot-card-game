@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/spikepit.glb" id="1_eew56"]
+[ext_resource type="Script" path="res://scripts/data/move_data.gd" id="2_kxgdi"]
+[ext_resource type="Texture2D" path="res://assets/pictures/spikepit.png" id="3_uc8bx"]
+[ext_resource type="Script" path="res://scripts/data/card_data.gd" id="4_3rqat"]
+
+[resource]
+script = ExtResource("4_3rqat")
+name = "Spike Pit"
+kind = 2
+cost = 1
+model = ExtResource("1_eew56")
+picture = ExtResource("3_uc8bx")
+element = 0
+form = 0
+evolves_from = ""
+health = 0
+moves = Array[ExtResource("2_kxgdi")]([])
+effect = 8
+target = 0
+text = "The attacker takes 3 damage first."

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DeckData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/deck_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+name = "Embergust"
+about = "Burns enemies and draws extra cards"
+cards = {
+"kindred": 2,
+"secondwind": 1,
+"kettle": 1,
+"broth": 1,
+"emberjar": 2,
+"spikepit": 1,
+"grittle": 3,
+"stokejaw": 2,
+"forgemaw": 1,
+"sootle": 3,
+"kilnmoth": 2,
+"whiffin": 3,
+"billowick": 2,
+"tempestral": 1,
+"kitelet": 3,
+"skysnag": 2
+}

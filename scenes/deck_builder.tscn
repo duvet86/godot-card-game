@@ -1,0 +1,126 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/deck_builder.gd" id="1_wmg8o"]
+[ext_resource type="PackedScene" path="res://scenes/showcase.tscn" id="2_nx1ff"]
+[ext_resource type="Script" path="res://scripts/world/showcase.gd" id="3_im7dm"]
+
+[node name="Decks" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1_wmg8o")
+
+[node name="Columns" type="HBoxContainer" parent="."]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 62.0
+offset_right = -8.0
+offset_bottom = -12.0
+theme_override_constants/separation = 18
+
+[node name="Sheet" type="PanelContainer" parent="Columns"]
+custom_minimum_size = Vector2(290, 0)
+layout_mode = 2
+
+[node name="Rows" type="VBoxContainer" parent="Columns/Sheet"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Viewer" type="SubViewportContainer" parent="Columns/Sheet/Rows" instance=ExtResource("2_nx1ff")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 190)
+layout_mode = 2
+mouse_default_cursor_shape = 6
+stretch = true
+script = ExtResource("3_im7dm")
+
+[node name="ViewerName" type="Label" parent="Columns/Sheet/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "Name"
+
+[node name="Help" type="Label" parent="Columns/Sheet/Rows"]
+layout_mode = 2
+theme_type_variation = &"Soft"
+text = "Click a card to look at it. Drag to turn it."
+
+[node name="L1" type="Label" parent="Columns/Sheet/Rows"]
+layout_mode = 2
+theme_type_variation = &"Soft"
+text = "Start from"
+
+[node name="Open" type="OptionButton" parent="Columns/Sheet/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="DeckName" type="LineEdit" parent="Columns/Sheet/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "Deck name"
+max_length = 24
+
+[node name="Total" type="Label" parent="Columns/Sheet/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "30 of 30 cards"
+
+[node name="Problems" type="Label" parent="Columns/Sheet/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Soft"
+text = "Ready to play."
+autowrap_mode = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Columns/Sheet/Rows"]
+layout_mode = 2
+
+[node name="SaveDeck" type="Button" parent="Columns/Sheet/Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Primary"
+text = "Save"
+
+[node name="Clear" type="Button" parent="Columns/Sheet/Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Clear"
+
+[node name="Delete" type="Button" parent="Columns/Sheet/Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Delete"
+
+[node name="ListScroll" type="ScrollContainer" parent="Columns/Sheet/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="List" type="Label" parent="Columns/Sheet/Rows/ListScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+
+[node name="CardScroll" type="ScrollContainer" parent="Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_scroll_mode = 0
+
+[node name="Pad" type="MarginContainer" parent="Columns/CardScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 6
+
+[node name="Groups" type="VBoxContainer" parent="Columns/CardScroll/Pad"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12

@@ -1,0 +1,56 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Kithwild is a creature card game in Godot 4 (GDScript, Compatibility renderer): two 30-card decks, three lanes, evolutions, face-down traps, and a computer rival. It is a port of a browser game with the same rules, cards and rival.
+
+## Commands
+
+Godot is not on PATH. On this machine it is `E:\Godot\Godot_v4.8-stable_win64_console.exe` (use the `_console` build so output reaches the terminal). Run from the project root, in Bash:
+
+```bash
+GODOT=/e/Godot/Godot_v4.8-stable_win64_console.exe
+"$GODOT" --path .                                              # play the game
+"$GODOT" --path . --editor                                     # open the editor
+"$GODOT" --headless --path . --import                          # after adding assets or a new class_name
+"$GODOT" --headless --path . res://tests/run_tests.tscn        # run all tests; exit code 1 on failure
+```
+
+There is no separate build or lint step.
+
+Tests are plain `test_*` methods in `tests/run_tests.gd`, found by name and run in one go; there is no filter for a single test. Use `board()` and `creature()` to set up a position and `expect(actual, wanted, what)` to check it.
+
+- A runtime script error ends that test method early without counting as a failure, so check the output for `SCRIPT ERROR` as well as the exit code.
+- If `run_tests.gd` itself doesn't parse, nothing calls `quit()` and the run hangs. Use a timeout.
+- Tests need the `Cards` autoload, so run the scene, not the script with `--script`.
+- Several tests assert numbers that come from `data/cards`, so rebalancing a card can break them.
+
+## Architecture
+
+**Rules are separate from presentation.** `scripts/rules` uses `RefCounted` objects and no nodes. `MatchState` owns the whole match, and the only way to advance it is `apply(action)`, where an action is a Dictionary such as `{type = "attack", lane = 0, move = 1}` (formats are listed at the top of `match_state.gd`). `apply()` rejects anything not exactly equal to an entry in `legal_actions()`, so a new action or restriction must go there too. The UI also uses `legal_actions()` to decide what to enable, highlight and suggest.
+
+**Flow of one action** (`scripts/ui/battle.gd`): a click or drop in a `Zone` emits an action → `Battle.act()` → `_perform()` → `state.apply()` → `refresh()`. `refresh()` redraws everything from the state. The rival goes through the same `_perform()`, started by `RivalTimer`.
+
+**Events drive effects.** `apply()` appends to `MatchState.events` (attack, hit, ko, health, trap, charm, evolve). `Battle._show_events()`, `Sound.play_events()` and `Arena.sync()` read them, then `refresh()` clears them. The state is already final by the time animations play; `Arena.IMPACT` delays effects to line up with the hit. `Arena.sync()` compares the board with its existing 3D creatures by `Kith.uid` and never changes the match.
+
+**Copies matter.** Undo and the rival both rely on `copy()`. A new field on `MatchState`, `PlayerState` or `Kith` must be added to its `copy()`, and `MatchState` fields to `restore()` as well.
+
+**The rival** (`rival.gd`) looks one action ahead: it applies each legal action to a copy and scores the result with `_score()`. It deliberately ignores the player's hand, deck and trap identities. It only uses a new mechanic if `_score()` shows a gain from it.
+
+**Randomness in the rules** must go through `MatchState._random()` so that matches can be replayed from their seed.
+
+**Sides and lanes:** side 0 is the player and 1 is the rival. `Battle` finds zones by child order (`side * 3 + lane`), and `Arena` finds pads by child order, so don't reorder those nodes in the scenes.
+
+**Card data:** the `Cards` autoload loads every `.tres` in `data/cards` and `data/decks`; the file name is the id used by decks, `evolves_from`, and `Cards.find()`. State holds card ids in deck, hand, discard and traps, but `Kith.card` is the `CardData` itself.
+
+**Screens:** `scenes/main.tscn` holds all screens and the 3D arena at once; `main.gd` toggles visibility rather than changing scene. Scripts find nodes by unique name (`%Name`). Styling comes from type variations in `themes/main_theme.tres`, set with `theme_type_variation`.
+
+**Saved data** (settings, custom decks, learned tips) is in `user://kithwild.cfg` through the `Save` autoload.
+
+## Extending
+
+- **Enums in `CardData` are stored as integers in the `.tres` files.** Add new `Effect`, `Element`, `Kind` or `Target` values at the end; inserting one in the middle silently changes existing cards.
+- **New charm or trap effect:** add it to `Effect`, then handle it in `_use_charm` or `_spring_trap`. If a charm is only useful sometimes, add its condition to `_charm_works`.
+- **New card:** duplicate a file in `data/cards`. Tests require a model and picture on every card, and exactly two moves on every creature.
+- **Models:** `.glb` files stand on the ground facing +Z. Parts animate by name prefix (`wing_`, `jaw_`, `flame_`…), listed in `scripts/world/model_animator.gd`.
+- **Music:** `battle.ogg` and `battle_tense.ogg` play in step and crossfade, so they must be the same length.

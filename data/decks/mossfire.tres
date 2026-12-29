@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DeckData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/deck_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+name = "Mossfire"
+about = "Good first deck: hits hard and heals"
+cards = {
+"kindred": 2,
+"broth": 2,
+"kettle": 1,
+"spikepit": 2,
+"tripwire": 1,
+"stumplet": 3,
+"fernarch": 2,
+"eldergrove": 1,
+"burrlo": 3,
+"thistlemaw": 2,
+"grittle": 3,
+"stokejaw": 2,
+"forgemaw": 1,
+"sootle": 3,
+"kilnmoth": 2
+}

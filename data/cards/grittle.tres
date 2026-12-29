@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/grittle.glb" id="1_14b24"]
+[ext_resource type="Script" path="res://scripts/data/move_data.gd" id="2_3nkqx"]
+[ext_resource type="Texture2D" path="res://assets/pictures/grittle.png" id="3_tpwr7"]
+[ext_resource type="Script" path="res://scripts/data/card_data.gd" id="4_hvpi6"]
+
+[sub_resource type="Resource" id="Resource_xe5r6"]
+script = ExtResource("2_3nkqx")
+name = "Clank"
+cost = 0
+damage = 1
+burn = 0
+root = false
+splash = 0
+shield = 0
+heal = 0
+draw = 0
+
+[sub_resource type="Resource" id="Resource_mbktm"]
+script = ExtResource("2_3nkqx")
+name = "Spit Embers"
+cost = 1
+damage = 2
+burn = 1
+root = false
+splash = 0
+shield = 0
+heal = 0
+draw = 0
+
+[resource]
+script = ExtResource("4_hvpi6")
+name = "Grittle"
+kind = 0
+cost = 1
+model = ExtResource("1_14b24")
+picture = ExtResource("3_tpwr7")
+element = 1
+form = 1
+evolves_from = ""
+health = 6
+moves = Array[ExtResource("2_3nkqx")]([SubResource("Resource_xe5r6"), SubResource("Resource_mbktm")])
+effect = 0
+target = 0
+text = ""

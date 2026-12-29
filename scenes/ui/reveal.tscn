@@ -1,0 +1,57 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/reveal.gd" id="1_m3r2w"]
+[ext_resource type="PackedScene" path="res://scenes/ui/card_view.tscn" id="2_g1g8c"]
+[ext_resource type="Script" path="res://scripts/ui/card_view.gd" id="3_oc6jm"]
+
+[node name="Reveal" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1_m3r2w")
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.0431373, 0.0588235, 0.141176, 0.6)
+
+[node name="Middle" type="CenterContainer" parent="."]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -120.0
+mouse_filter = 2
+
+[node name="Rows" type="VBoxContainer" parent="Middle"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Middle/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"RevealTitle"
+text = "Your trap springs!"
+horizontal_alignment = 1
+
+[node name="Holder" type="Control" parent="Middle/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(262, 330)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="Card" type="Button" parent="Middle/Rows/Holder" instance=ExtResource("2_g1g8c")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(164, 206)
+layout_mode = 0
+offset_right = 164.0
+offset_bottom = 206.0
+scale = Vector2(1.6, 1.6)
+mouse_filter = 2
+theme_type_variation = &"CardButton"
+script = ExtResource("3_oc6jm")

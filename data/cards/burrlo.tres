@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/burrlo.glb" id="1_0k7bq"]
+[ext_resource type="Script" path="res://scripts/data/move_data.gd" id="2_6vket"]
+[ext_resource type="Texture2D" path="res://assets/pictures/burrlo.png" id="3_ggd4m"]
+[ext_resource type="Script" path="res://scripts/data/card_data.gd" id="4_217i2"]
+
+[sub_resource type="Resource" id="Resource_4ui50"]
+script = ExtResource("2_6vket")
+name = "Prickle"
+cost = 0
+damage = 2
+burn = 0
+root = false
+splash = 0
+shield = 0
+heal = 0
+draw = 0
+
+[sub_resource type="Resource" id="Resource_3ukm6"]
+script = ExtResource("2_6vket")
+name = "Barbed Roll"
+cost = 1
+damage = 3
+burn = 0
+root = false
+splash = 0
+shield = 0
+heal = 0
+draw = 0
+
+[resource]
+script = ExtResource("4_217i2")
+name = "Burrlo"
+kind = 0
+cost = 2
+model = ExtResource("1_0k7bq")
+picture = ExtResource("3_ggd4m")
+element = 2
+form = 1
+evolves_from = ""
+health = 6
+moves = Array[ExtResource("2_6vket")]([SubResource("Resource_4ui50"), SubResource("Resource_3ukm6")])
+effect = 0
+target = 0
+text = ""

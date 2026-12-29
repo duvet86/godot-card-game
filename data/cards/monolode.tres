@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/monolode.glb" id="1_xmbaq"]
+[ext_resource type="Script" path="res://scripts/data/move_data.gd" id="2_bweik"]
+[ext_resource type="Texture2D" path="res://assets/pictures/monolode.png" id="3_t85rw"]
+[ext_resource type="Script" path="res://scripts/data/card_data.gd" id="4_r7jpq"]
+
+[sub_resource type="Resource" id="Resource_gem8l"]
+script = ExtResource("2_bweik")
+name = "Grind"
+cost = 0
+damage = 3
+burn = 0
+root = false
+splash = 0
+shield = 0
+heal = 0
+draw = 0
+
+[sub_resource type="Resource" id="Resource_3cawe"]
+script = ExtResource("2_bweik")
+name = "Landslide"
+cost = 3
+damage = 6
+burn = 0
+root = false
+splash = 1
+shield = 2
+heal = 0
+draw = 0
+
+[resource]
+script = ExtResource("4_r7jpq")
+name = "Monolode"
+kind = 0
+cost = 3
+model = ExtResource("1_xmbaq")
+picture = ExtResource("3_t85rw")
+element = 3
+form = 3
+evolves_from = "waymarker"
+health = 16
+moves = Array[ExtResource("2_bweik")]([SubResource("Resource_gem8l"), SubResource("Resource_3cawe")])
+effect = 0
+target = 0
+text = ""

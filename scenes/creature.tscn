@@ -1,0 +1,108 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/creature.gd" id="1_7obff"]
+[ext_resource type="Script" path="res://scripts/world/model_animator.gd" id="2_rl551"]
+[ext_resource type="PackedScene" path="res://assets/props/flame.glb" id="3_2b8l4"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3ge22"]
+transparency = 1
+cull_mode = 2
+albedo_color = Color(0.623529, 0.909804, 1, 0.22)
+roughness = 0.85
+emission_enabled = true
+emission = Color(0.623529, 0.909804, 1, 1)
+emission_energy_multiplier = 0.3
+
+[sub_resource type="SphereMesh" id="SphereMesh_3c2ov"]
+radius = 1.02
+height = 2.04
+radial_segments = 16
+rings = 8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ygqry"]
+albedo_color = Color(0.435294, 0.627451, 0.227451, 1)
+roughness = 0.85
+
+[sub_resource type="TorusMesh" id="TorusMesh_0s51c"]
+inner_radius = 0.62
+outer_radius = 0.72
+rings = 48
+ring_segments = 10
+
+[sub_resource type="TorusMesh" id="TorusMesh_k15pb"]
+inner_radius = 0.65
+outer_radius = 0.75
+rings = 48
+ring_segments = 10
+
+[sub_resource type="TorusMesh" id="TorusMesh_30bw7"]
+inner_radius = 0.68
+outer_radius = 0.78
+rings = 48
+ring_segments = 10
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jdfpr"]
+transparency = 1
+cull_mode = 2
+albedo_color = Color(1, 0.85098, 0.541176, 0.4)
+roughness = 0.85
+emission_enabled = true
+emission = Color(1, 0.85098, 0.541176, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_h6uyy"]
+size = Vector3(1.7, 1.15, 0.05)
+
+[node name="Creature" type="Node3D"]
+script = ExtResource("1_7obff")
+
+[node name="Model" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2_rl551")
+
+[node name="Bubble" type="MeshInstance3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+material_override = SubResource("StandardMaterial3D_3ge22")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_3c2ov")
+
+[node name="Vines" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="Vine1" type="MeshInstance3D" parent="Vines"]
+transform = Transform3D(0.980067, 0.198669, 0, -0.193881, 0.956445, 0.21823, 0.0433555, -0.21388, 0.975897, 0, 0.2, 0)
+material_override = SubResource("StandardMaterial3D_ygqry")
+mesh = SubResource("TorusMesh_0s51c")
+
+[node name="Vine2" type="MeshInstance3D" parent="Vines"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+material_override = SubResource("StandardMaterial3D_ygqry")
+mesh = SubResource("TorusMesh_k15pb")
+
+[node name="Vine3" type="MeshInstance3D" parent="Vines"]
+transform = Transform3D(0.980067, -0.198669, 0, 0.193881, 0.956445, -0.21823, 0.0433555, 0.21388, 0.975897, 0, 0.6, 0)
+material_override = SubResource("StandardMaterial3D_ygqry")
+mesh = SubResource("TorusMesh_30bw7")
+
+[node name="Fire" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="Flame1" type="Node3D" parent="Fire" instance=ExtResource("3_2b8l4")]
+transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, 0.501629, 0.02, 0.516496)
+
+[node name="Flame2" type="Node3D" parent="Fire" instance=ExtResource("3_2b8l4")]
+transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, -0.516097, 0.02, 0.50204)
+
+[node name="Flame3" type="Node3D" parent="Fire" instance=ExtResource("3_2b8l4")]
+transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, -0.502451, 0.02, -0.515697)
+
+[node name="Flame4" type="Node3D" parent="Fire" instance=ExtResource("3_2b8l4")]
+transform = Transform3D(0.75, 0, 0, 0, 0.75, 0, 0, 0, 0.75, 0.515297, 0.02, -0.502861)
+
+[node name="Wall" type="MeshInstance3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -0.95)
+material_override = SubResource("StandardMaterial3D_jdfpr")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_h6uyy")

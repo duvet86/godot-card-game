@@ -1,0 +1,64 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/rules.gd" id="1_3spy8"]
+
+[node name="Rules" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1_3spy8")
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 30.0
+offset_top = 64.0
+offset_right = -10.0
+offset_bottom = -10.0
+horizontal_scroll_mode = 0
+
+[node name="Text" type="RichTextLabel" parent="Scroll"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(860, 0)
+layout_mode = 2
+bbcode_enabled = true
+text = "[font_size=34][b]How to play[/b][/font_size]
+Each player starts with {health} health, shown by their bonfire. Bring your rival's to 0 to win.
+
+[b]On your turn[/b]
+You draw a card and refill your spark. Spark starts at {start} and grows by 1 each turn, up to {most}. Then do any of these, in any order:
+[ul]
+Place first-form creatures in empty lanes. They can attack from your next turn.
+Evolve a creature that was already in play. It keeps its damage, shakes off Burn and Root, and can still attack.
+Use charms.
+Set traps face down, one in each lane.
+Attack once with each creature. The free move is always there; the second costs spark.
+Guard with a creature instead of attacking.
+Move one creature to a neighbouring lane, swapping places if someone is there.
+[/ul]
+
+[b]Attacking[/b]
+A creature hits whatever stands opposite. If the lane is empty, half the damage (rounded up) comes off your rival's health. When a creature is knocked out, its owner loses 1 health for a first form, 2 for a second and 3 for a third.
+
+[b]Traps[/b]
+A trap springs on the next attack in its lane, even if the lane is empty. Your rival sees that a card is there, but not which one. The attacker's spark is still spent.
+
+[b]Guarding[/b]
+Until your next turn, attacks on a guarding creature do half damage (rounded up), and you lose no health if it is knocked out.
+
+[b]Elements[/b]
+Hitting an element you beat adds {bonus} damage.
+{beats}
+
+[b]Effects[/b]
+Burn: takes that much damage at the end of its owner's turn, then drops by 1.
+Root: can't attack or move on its next turn.
+Shield: soaks up that much damage before health.
+Splash: also hits creatures in neighbouring lanes.
+
+[b]Decks[/b]
+{size} cards, up to {copies} copies of each, with at least {firsts} first-form creatures. If your deck runs out, each draw costs 1 more health than the last."
+fit_content = true

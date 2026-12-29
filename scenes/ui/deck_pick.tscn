@@ -1,0 +1,41 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/deck_pick.gd" id="1_mxysp"]
+[ext_resource type="PackedScene" path="res://scenes/ui/card_view.tscn" id="2_ilwx4"]
+[ext_resource type="Script" path="res://scripts/ui/card_view.gd" id="3_d8wu0"]
+
+[node name="DeckPick" type="VBoxContainer"]
+theme_override_constants/separation = 8
+script = ExtResource("1_mxysp")
+
+[node name="Card" type="Button" parent="." instance=ExtResource("2_ilwx4")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(164, 206)
+layout_mode = 2
+theme_type_variation = &"CardButton"
+script = ExtResource("3_d8wu0")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Remove" type="Button" parent="Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(46, 0)
+layout_mode = 2
+tooltip_text = "Remove a copy"
+text = "-"
+
+[node name="Count" type="Label" parent="Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Heading"
+text = "0"
+horizontal_alignment = 1
+
+[node name="Add" type="Button" parent="Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(46, 0)
+layout_mode = 2
+tooltip_text = "Add a copy"
+text = "+"

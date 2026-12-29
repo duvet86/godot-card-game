@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/skysnag.glb" id="1_kkc0w"]
+[ext_resource type="Script" path="res://scripts/data/move_data.gd" id="2_71sf1"]
+[ext_resource type="Texture2D" path="res://assets/pictures/skysnag.png" id="3_h7jrn"]
+[ext_resource type="Script" path="res://scripts/data/card_data.gd" id="4_86pn5"]
+
+[sub_resource type="Resource" id="Resource_vvwbb"]
+script = ExtResource("2_71sf1")
+name = "Razor Tail"
+cost = 0
+damage = 3
+burn = 0
+root = false
+splash = 0
+shield = 0
+heal = 0
+draw = 0
+
+[sub_resource type="Resource" id="Resource_bggo5"]
+script = ExtResource("2_71sf1")
+name = "Cut the String"
+cost = 2
+damage = 5
+burn = 0
+root = false
+splash = 0
+shield = 0
+heal = 0
+draw = 1
+
+[resource]
+script = ExtResource("4_86pn5")
+name = "Skysnag"
+kind = 0
+cost = 2
+model = ExtResource("1_kkc0w")
+picture = ExtResource("3_h7jrn")
+element = 4
+form = 2
+evolves_from = "kitelet"
+health = 10
+moves = Array[ExtResource("2_71sf1")]([SubResource("Resource_vvwbb"), SubResource("Resource_bggo5")])
+effect = 0
+target = 0
+text = ""

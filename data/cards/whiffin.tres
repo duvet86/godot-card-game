@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/whiffin.glb" id="1_8d0pt"]
+[ext_resource type="Script" path="res://scripts/data/move_data.gd" id="2_3r0e8"]
+[ext_resource type="Texture2D" path="res://assets/pictures/whiffin.png" id="3_qpc4i"]
+[ext_resource type="Script" path="res://scripts/data/card_data.gd" id="4_138o1"]
+
+[sub_resource type="Resource" id="Resource_wypgh"]
+script = ExtResource("2_3r0e8")
+name = "Huff"
+cost = 0
+damage = 1
+burn = 0
+root = false
+splash = 0
+shield = 0
+heal = 0
+draw = 0
+
+[sub_resource type="Resource" id="Resource_xpxcf"]
+script = ExtResource("2_3r0e8")
+name = "Tailwind"
+cost = 1
+damage = 1
+burn = 0
+root = false
+splash = 0
+shield = 0
+heal = 0
+draw = 1
+
+[resource]
+script = ExtResource("4_138o1")
+name = "Whiffin"
+kind = 0
+cost = 1
+model = ExtResource("1_8d0pt")
+picture = ExtResource("3_qpc4i")
+element = 4
+form = 1
+evolves_from = ""
+health = 6
+moves = Array[ExtResource("2_3r0e8")]([SubResource("Resource_wypgh"), SubResource("Resource_xpxcf")])
+effect = 0
+target = 0
+text = ""

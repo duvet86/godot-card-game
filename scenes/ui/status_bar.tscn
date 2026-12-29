@@ -1,0 +1,56 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/status_bar.gd" id="1_jqxu1"]
+[ext_resource type="Script" path="res://scripts/ui/spark_pips.gd" id="2_2t4m1"]
+
+[node name="StatusBar" type="HBoxContainer"]
+theme_override_constants/separation = 9
+script = ExtResource("1_jqxu1")
+
+[node name="Name" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "Name"
+
+[node name="HealthWord" type="Label" parent="."]
+layout_mode = 2
+text = "  Health"
+
+[node name="Health" type="Label" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(32, 0)
+layout_mode = 2
+theme_type_variation = &"HealthNumber"
+text = "16"
+
+[node name="HealthBar" type="ProgressBar" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 8)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 16.0
+value = 16.0
+show_percentage = false
+
+[node name="SparkWord" type="Label" parent="."]
+layout_mode = 2
+text = "  Spark"
+
+[node name="Pips" type="Control" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(30, 20)
+layout_mode = 2
+script = ExtResource("2_2t4m1")
+
+[node name="Spark" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SparkNumber"
+text = "2"
+
+[node name="Counts" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Soft"
+text = "Deck 25"

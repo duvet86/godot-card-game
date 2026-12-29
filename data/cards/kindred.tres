@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/kindred.glb" id="1_uyc6k"]
+[ext_resource type="Script" path="res://scripts/data/move_data.gd" id="2_oeiey"]
+[ext_resource type="Texture2D" path="res://assets/pictures/kindred.png" id="3_nq217"]
+[ext_resource type="Script" path="res://scripts/data/card_data.gd" id="4_68tjs"]
+
+[resource]
+script = ExtResource("4_68tjs")
+name = "Kindred Call"
+kind = 1
+cost = 1
+model = ExtResource("1_uyc6k")
+picture = ExtResource("3_nq217")
+element = 0
+form = 0
+evolves_from = ""
+health = 0
+moves = Array[ExtResource("2_oeiey")]([])
+effect = 4
+target = 1
+text = "Find a creature’s next form in your deck and add it to your hand."

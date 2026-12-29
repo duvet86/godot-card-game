@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/druzejaw.glb" id="1_wlnny"]
+[ext_resource type="Script" path="res://scripts/data/move_data.gd" id="2_hf6wh"]
+[ext_resource type="Texture2D" path="res://assets/pictures/druzejaw.png" id="3_rod1t"]
+[ext_resource type="Script" path="res://scripts/data/card_data.gd" id="4_a4p3g"]
+
+[sub_resource type="Resource" id="Resource_a7y34"]
+script = ExtResource("2_hf6wh")
+name = "Crunch"
+cost = 0
+damage = 3
+burn = 0
+root = false
+splash = 0
+shield = 0
+heal = 0
+draw = 0
+
+[sub_resource type="Resource" id="Resource_v5y60"]
+script = ExtResource("2_hf6wh")
+name = "Crystal Bite"
+cost = 2
+damage = 5
+burn = 0
+root = false
+splash = 0
+shield = 1
+heal = 0
+draw = 0
+
+[resource]
+script = ExtResource("4_a4p3g")
+name = "Druzejaw"
+kind = 0
+cost = 2
+model = ExtResource("1_wlnny")
+picture = ExtResource("3_rod1t")
+element = 3
+form = 2
+evolves_from = "shardle"
+health = 10
+moves = Array[ExtResource("2_hf6wh")]([SubResource("Resource_a7y34"), SubResource("Resource_v5y60")])
+effect = 0
+target = 0
+text = ""

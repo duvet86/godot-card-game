@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/kettle.glb" id="1_phoqs"]
+[ext_resource type="Script" path="res://scripts/data/move_data.gd" id="2_82s3l"]
+[ext_resource type="Texture2D" path="res://assets/pictures/kettle.png" id="3_57wlj"]
+[ext_resource type="Script" path="res://scripts/data/card_data.gd" id="4_3xjfc"]
+
+[resource]
+script = ExtResource("4_3xjfc")
+name = "Dropped Kettle"
+kind = 1
+cost = 2
+model = ExtResource("1_phoqs")
+picture = ExtResource("3_57wlj")
+element = 0
+form = 0
+evolves_from = ""
+health = 0
+moves = Array[ExtResource("2_82s3l")]([])
+effect = 6
+target = 2
+text = "Deal 3 damage to an enemy."

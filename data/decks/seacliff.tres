@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DeckData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/deck_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+name = "Seacliff"
+about = "Tough creatures with shields"
+cards = {
+"kindred": 2,
+"ward": 2,
+"oil": 1,
+"slamgate": 2,
+"spikepit": 1,
+"cairnip": 3,
+"waymarker": 2,
+"monolode": 1,
+"shardle": 3,
+"druzejaw": 2,
+"dunkit": 3,
+"brinebell": 2,
+"fathomoor": 1,
+"clingle": 3,
+"barnacrag": 2
+}

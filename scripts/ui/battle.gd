@@ -1,0 +1,434 @@
+class_name Battle
+extends Control
+## The battle screen: turns clicks and drags into actions, runs the rival's turns,
+## and keeps the arena and panels up to date.
+
+signal finished_match
+signal change_decks
+
+const YOU := 0
+const RIVAL := 1
+const CARD_VIEW := preload("res://scenes/ui/card_view.tscn")
+const CARD_WIDTH := 164.0
+const UNDOABLE := ["play", "evolve", "shift", "set", "guard"]
+
+var arena: Arena
+var state: MatchState
+
+var _decks: Array[DeckData] = []
+var _relaxed := true
+var _selected := -1
+var _notice := ""
+var _undo: MatchState
+var _announced_turn := 0
+var _shown_hand: Array[String] = []
+
+@onready var _zones: Array[Node] = %Zones.get_children()
+
+
+func _ready() -> void:
+	for zone: Zone in _zones:
+		zone.find_action = _action_for
+		zone.action_chosen.connect(act)
+		zone.move_pointed.connect(_preview)
+		zone.move_left.connect(_end_preview)
+		zone.asked_about.connect(_describe_creature)
+	%DropArea.set_drag_forwarding(Callable(), _can_drop_anywhere, _drop_anywhere)
+	%EndTurn.pressed.connect(func() -> void: act({type = "end"}))
+	%Undo.pressed.connect(_take_back)
+	%UseCard.pressed.connect(func() -> void: act(_free_action(_selected)))
+	%Again.pressed.connect(func() -> void: start(_decks, _relaxed))
+	%ChangeDecks.pressed.connect(func() -> void: change_decks.emit())
+	%RivalTimer.timeout.connect(_rival_move)
+	resized.connect(_place_zones.call_deferred)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_DRAG_END and is_node_ready() and state and not is_drag_successful():
+		_select(-1)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel") and _selected != -1:
+		_select(-1)
+		get_viewport().set_input_as_handled()
+
+
+func in_progress() -> bool:
+	return state != null and state.winner == -1
+
+
+func start(decks: Array[DeckData], relaxed: bool, random_seed := randi(), first := randi() % 2) -> void:
+	_decks = decks
+	_relaxed = relaxed
+	state = MatchState.create(decks, random_seed, first)
+	_selected = -1
+	_notice = ""
+	_undo = null
+	_announced_turn = 0
+	_shown_hand = ["?"]
+	arena.clear()
+	%Result.hide()
+	%Reveal.hide()
+	refresh()
+	_queue_rival()
+
+
+## Called when the player leaves or comes back to this screen part-way through a match.
+func set_paused(paused: bool) -> void:
+	%RivalTimer.paused = paused
+	if not paused and state:
+		_play_music()
+
+
+# ---------- Actions ----------
+
+func act(action: Dictionary) -> void:
+	if state.active != YOU or action.is_empty():
+		return
+	_selected = -1
+	_notice = ""
+	Tips.learn(action.type)
+	# Anything that deals damage or shows you new cards can't be taken back.
+	_undo = state.copy() if action.type in UNDOABLE else null
+	_perform(action)
+
+
+func _perform(action: Dictionary) -> void:
+	state.apply(action)
+	if action.type in ["play", "set", "guard", "shift"]:
+		Sound.play(action.type)
+	if state.winner != -1:
+		Sound.finish(state.winner == YOU)
+	elif action.type == "end" and state.active == YOU:
+		Sound.play("turn", 0.1)
+	refresh()
+	_queue_rival()
+
+
+func _queue_rival() -> void:
+	if in_progress() and state.active == RIVAL:
+		%RivalTimer.start(2.3 if %Reveal.visible else 1.3)
+
+
+func _rival_move() -> void:
+	if in_progress() and state.active == RIVAL:
+		_perform(Rival.choose(state, _relaxed))
+
+
+func _take_back() -> void:
+	state.restore(_undo)
+	_undo = null
+	_selected = -1
+	refresh()
+
+
+# ---------- Choosing cards ----------
+
+func _select(index: int) -> void:
+	_selected = index
+	_notice = ""
+	refresh()
+
+
+## What playing hand card `index` onto this zone would do, or {}.
+func _action_for(side: int, lane: int, index: int) -> Dictionary:
+	if index < 0 or index >= state.players[YOU].hand.size() or state.active != YOU:
+		return {}
+	var card := Cards.find(state.players[YOU].hand[index])
+	if side != (RIVAL if card.target == CardData.Target.ENEMY else YOU):
+		return {}
+	for action in state.legal_actions():
+		if action.get("hand", -1) == index and action.get("lane", -1) == lane:
+			return action
+	return {}
+
+
+## The action for a charm that needs no target, or {}.
+func _free_action(index: int) -> Dictionary:
+	var action := {type = "charm", hand = index}
+	return action if index >= 0 and state.active == YOU and state.legal_actions().has(action) else {}
+
+
+func _can_drop_anywhere(_at: Vector2, data: Variant) -> bool:
+	return data is Dictionary and data.has("hand") and not _free_action(data.hand).is_empty()
+
+
+func _drop_anywhere(_at: Vector2, data: Variant) -> void:
+	act(_free_action(data.hand))
+
+
+## Why a card can't be used now: [badge, full sentence].
+func _blocked_by(card: CardData) -> PackedStringArray:
+	var me := state.players[YOU]
+	if card.evolves_from:
+		var base := Cards.find(card.evolves_from).name
+		var waiting := me.lanes.filter(func(k: Kith) -> bool: return k != null and k.card.id == card.evolves_from)
+		if waiting.is_empty():
+			return ["Needs " + base, "%s evolves from %s, so get a %s into a lane first." % [card.name, base, base]]
+		if waiting.all(func(k: Kith) -> bool: return k.played_turn == state.turn or k.evolved_turn == state.turn):
+			return ["Next turn", "Your %s can evolve from next turn." % base]
+	if card.cost > me.spark:
+		return ["Costs %d" % card.cost, "%s costs %d spark and you have %d. Spark refills every turn." % [card.name, card.cost, me.spark]]
+	if card.kind == CardData.Kind.TRAP:
+		return ["Lanes set", "Each lane can hold one trap, and yours are all set."]
+	if card.form == 1:
+		return ["Lanes full", "Your three lanes are full."]
+	return ["No use yet", "Nothing for %s to do right now. %s" % [card.name, card.text]]
+
+
+# ---------- Hints and previews ----------
+
+func _hint(actions: Array[Dictionary], tip: Dictionary) -> String:
+	if state.active == RIVAL:
+		var last: Dictionary = state.history.back() if state.history else {}
+		return last.text if last and last.side == RIVAL else "Your rival is thinking."
+	if _notice:
+		return _notice
+	if _selected == -1:
+		if tip:
+			return tip.text
+		return "Play a bright card or choose an attack." if actions.size() > 1 else "Nothing left to do this turn."
+	var card := Cards.find(state.players[YOU].hand[_selected])
+	if not actions.any(func(a: Dictionary) -> bool: return a.get("hand", -1) == _selected):
+		return _blocked_by(card)[1]
+	match card.kind:
+		CardData.Kind.TRAP:
+			return "Choose a lane to hide %s in. When your rival attacks there: %s" % [card.name, card.text]
+		CardData.Kind.CHARM:
+			return "%s: %s%s" % [card.name, card.text, "" if card.target == CardData.Target.NONE else " Choose a glowing lane."]
+	var where := "Choose the glowing %s to evolve." % Cards.find(card.evolves_from).name if card.evolves_from else "Choose a glowing lane."
+	return "%s %s" % [where, card.moves[1].explanation()]
+
+
+func _preview(lane: int, index: int) -> void:
+	if state.active != YOU or get_viewport().gui_is_dragging():
+		return
+	var kith := state.players[YOU].lanes[lane]
+	var foe := state.players[RIVAL].lanes[lane]
+	if kith == null:
+		return
+	var move := kith.card.moves[index]
+	var damage := MatchState.attack_damage(kith, index, foe)
+	var risk := " Careful: a face-down trap is waiting here." if state.players[RIVAL].traps[lane] else ""
+	if foe == null:
+		_zone(RIVAL, lane).show_aim("-%d health" % damage)
+		%Hint.text = "%s: nobody is in the way, so your rival loses %d health. %s%s" % [move.name, damage, move.explanation(), risk]
+		return
+	var lost := maxi(0, damage - foe.shield)
+	var knockout := lost >= foe.health_left()
+	var why := ""
+	if foe.guarding:
+		why = " (halved, it's guarding)"
+	elif damage > move.damage:
+		why = " (+%d because %s beats %s)" % [damage - move.damage, kith.card.element_name(), foe.card.element_name()]
+	var ending := ""
+	if knockout:
+		ending = " Knocks it out%s." % ("" if foe.guarding else ", and your rival loses %d health" % foe.card.form)
+	_zone(RIVAL, lane).show_aim("Knocks out" if knockout else "-%d" % lost)
+	%Hint.text = "%s: %d damage to %s%s.%s %s%s" % [move.name, damage, foe.card.name, why, ending, move.explanation(), risk]
+
+
+func _end_preview() -> void:
+	for zone: Zone in _zones:
+		zone.show_aim("")
+	if state:
+		var actions := _your_actions()
+		%Hint.text = _hint(actions, _current_tip(actions))
+
+
+func _describe_creature(side: int, lane: int) -> void:
+	var kith := state.players[side].lanes[lane]
+	if kith == null or state.active != YOU:
+		return
+	var element := kith.card.element
+	var weak: CardData.Element = CardData.BEATS.find_key(element)
+	_notice = "%s is %s: strong against %s, weak to %s." % [kith.card.name, kith.card.element_name(),
+			CardData.ELEMENT_NAMES[CardData.BEATS[element]], CardData.ELEMENT_NAMES[weak]]
+	refresh()
+
+
+# ---------- Drawing the screen ----------
+
+func _zone(side: int, lane: int) -> Zone:
+	return _zones[side * 3 + lane]
+
+
+func _your_actions() -> Array[Dictionary]:
+	if state.active == YOU:
+		return state.legal_actions()
+	return []
+
+
+func _current_tip(actions: Array[Dictionary]) -> Dictionary:
+	return Tips.suggest(actions) if state.active == YOU and _selected == -1 and in_progress() else {}
+
+
+func refresh() -> void:
+	var actions := _your_actions()
+	var yours := state.active == YOU and in_progress()
+	var tip := _current_tip(actions)
+
+	_show_events()
+	arena.sync(state)
+	state.events.clear()
+	var targets: Array[Vector2i] = []
+	for zone: Zone in _zones:
+		zone.refresh(state, actions)
+		var action := _action_for(zone.side, zone.lane, _selected)
+		zone.show_target(action)
+		if action:
+			targets.append(Vector2i(zone.side, zone.lane))
+	arena.highlight(targets)
+
+	%RivalBar.show_player(state.players[RIVAL], true)
+	%YourBar.show_player(state.players[YOU], false)
+	_show_hand(actions, yours)
+	%Hint.text = _hint(actions, tip)
+	%HintBox.theme_type_variation = &"HintTip" if tip and _notice == "" else &"Hint"
+	%Hint.theme_type_variation = &"TipText" if tip and _notice == "" else &"HintText"
+	%UseCard.visible = not _free_action(_selected).is_empty()
+	%Undo.visible = _undo != null and yours
+
+	var attackers := {}
+	for action in actions:
+		if action.type == "attack":
+			attackers[action.lane] = true
+	var busy := actions.any(func(a: Dictionary) -> bool: return a.type in ["attack", "play", "evolve"])
+	%EndTurn.disabled = not yours
+	%EndTurn.theme_type_variation = &"" if busy or not yours else &"Primary"
+	%EndTurn.text = "End turn" if attackers.is_empty() else "End turn\n%d can still attack" % attackers.size()
+
+	_show_log()
+	_play_music()
+	_place_zones()
+	if state.winner != -1 and not %Result.visible:
+		_show_result()
+	elif in_progress() and _announced_turn != state.turn:
+		_announced_turn = state.turn
+		_announce("Your turn" if yours else "Rival's turn")
+
+
+func _show_hand(actions: Array[Dictionary], yours: bool) -> void:
+	var hand := state.players[YOU].hand
+	if hand != _shown_hand:
+		_shown_hand = hand.duplicate()
+		for child in %Hand.get_children():
+			%Hand.remove_child(child)
+			child.queue_free()
+		for i in hand.size():
+			var view: CardView = CARD_VIEW.instantiate()
+			%Hand.add_child(view)
+			view.show_card(Cards.find(hand[i]))
+			view.hand_index = i
+			view.pressed.connect(func() -> void:
+				Sound.play("pick")
+				_select(-1 if _selected == i else i))
+			view.drag_started.connect(func() -> void: _select.call_deferred(i))
+	for view: CardView in %Hand.get_children():
+		var ready := actions.any(func(a: Dictionary) -> bool: return a.get("hand", -1) == view.hand_index)
+		view.set_state(ready, view.hand_index == _selected, _blocked_by(view.card)[0] if yours and not ready else "")
+	_fit_hand()
+
+
+## Overlaps the cards when there are too many to sit side by side.
+func _fit_hand() -> void:
+	var count := %Hand.get_child_count()
+	if count > 1:
+		var room: float = size.x - 40.0
+		%Hand.add_theme_constant_override("separation", int(minf(8.0, (room - CARD_WIDTH * count) / (count - 1))))
+
+
+## Lines the panels up with the lanes, wherever the camera puts them.
+func _place_zones() -> void:
+	if arena == null or not arena.is_inside_tree():
+		return
+	_fit_hand()
+	var middle := arena.screen_position(YOU, 1).x
+	# Your row is nearer the camera, so its spacing is the wider one. Meet in between.
+	var gap := (arena.screen_position(YOU, 2).x + arena.screen_position(RIVAL, 2).x) / 2.0 - middle
+	var bottom: float = %Prompt.position.y - 6.0
+	var top := 52.0
+	var split := (top + bottom) / 2.0
+	for zone: Zone in _zones:
+		zone.size = Vector2(minf(gap - 10.0, 330.0), split - top)
+		zone.position = Vector2(middle + (zone.lane - 1) * gap - zone.size.x / 2.0, top if zone.side == RIVAL else split)
+
+
+func _show_log() -> void:
+	var lines: PackedStringArray = []
+	for i in range(state.history.size() - 1, maxi(-1, state.history.size() - 41), -1):
+		var entry := state.history[i]
+		lines.append("[color=%s]%s[/color]" % ["f2f0e4" if entry.side == YOU else "9fc0b6", entry.text])
+	%Log.text = "\n".join(lines)
+
+
+func toggle_log() -> void:
+	%LogPanel.visible = not %LogPanel.visible
+
+
+func _play_music() -> void:
+	if in_progress():
+		Sound.set_music("battle", state.players.any(func(p: PlayerState) -> bool: return p.health <= 6))
+
+
+func _show_events() -> void:
+	var attacked := state.events.any(func(e: Dictionary) -> bool: return e.type == "attack")
+	var impact := Arena.IMPACT if attacked else 0.0
+	Sound.play_events(state.events, impact)
+	var shown := false
+	for e in state.events:
+		match e.type:
+			"trap":
+				%Reveal.present(Cards.find(e.card), "%s trap springs!" % ("Your" if e.side == YOU else "Rival's"))
+				shown = true
+			"charm":
+				if e.side == RIVAL and not shown:
+					%Reveal.present(Cards.find(e.card), "Rival's charm")
+			"evolve":
+				if Cards.find(e.card).form == 3 and not shown:
+					%Reveal.present(Cards.find(e.card), "%s final form" % ("Your" if e.side == YOU else "Rival's"))
+			"hit":
+				_float("-%d" % e.amount if e.amount else "Blocked", _zone(e.side, e.lane).get_global_rect().get_center(), impact)
+			"health":
+				var bar: Control = %YourBar if e.side == YOU else %RivalBar
+				_float("-%d" % e.amount, bar.global_position + Vector2(190, 20), impact)
+
+
+## A number that rises and fades.
+func _float(text: String, at: Vector2, delay: float) -> void:
+	var label := Label.new()
+	label.text = text
+	label.theme_type_variation = &"Float"
+	label.mouse_filter = MOUSE_FILTER_IGNORE
+	label.modulate.a = 0.0
+	%Floats.add_child(label)
+	label.global_position = at - label.get_combined_minimum_size() / 2.0
+	var tween := label.create_tween()
+	tween.tween_interval(maxf(delay, 0.001))
+	tween.tween_property(label, "modulate:a", 1.0, 0.08)
+	tween.tween_property(label, "position:y", label.position.y - 30.0, 0.8)
+	tween.parallel().tween_property(label, "modulate:a", 0.0, 0.35).set_delay(0.45)
+	tween.tween_callback(label.queue_free)
+
+
+func _announce(text: String) -> void:
+	%Banner.text = text
+	%Banner.show()
+	%Banner.modulate.a = 0.0
+	var tween := create_tween()
+	tween.tween_property(%Banner, "modulate:a", 1.0, 0.18)
+	tween.tween_interval(0.6)
+	tween.tween_property(%Banner, "modulate:a", 0.0, 0.3)
+	tween.tween_callback(%Banner.hide)
+
+
+func _show_result() -> void:
+	await get_tree().create_timer(1.0).timeout
+	if in_progress():
+		return
+	%ResultTitle.text = "You won!" if state.winner == YOU else "Your rival won"
+	%ResultText.text = "The match lasted %d turns." % state.turn
+	%Result.show()
+	%Again.grab_focus()
+	finished_match.emit()

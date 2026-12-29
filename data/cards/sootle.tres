@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/sootle.glb" id="1_r1qpw"]
+[ext_resource type="Script" path="res://scripts/data/move_data.gd" id="2_uunbf"]
+[ext_resource type="Texture2D" path="res://assets/pictures/sootle.png" id="3_uaglp"]
+[ext_resource type="Script" path="res://scripts/data/card_data.gd" id="4_4yhfs"]
+
+[sub_resource type="Resource" id="Resource_0aer0"]
+script = ExtResource("2_uunbf")
+name = "Flutter"
+cost = 0
+damage = 2
+burn = 0
+root = false
+splash = 0
+shield = 0
+heal = 0
+draw = 0
+
+[sub_resource type="Resource" id="Resource_l3fmt"]
+script = ExtResource("2_uunbf")
+name = "Ash Puff"
+cost = 1
+damage = 3
+burn = 0
+root = false
+splash = 0
+shield = 0
+heal = 0
+draw = 0
+
+[resource]
+script = ExtResource("4_4yhfs")
+name = "Sootle"
+kind = 0
+cost = 2
+model = ExtResource("1_r1qpw")
+picture = ExtResource("3_uaglp")
+element = 1
+form = 1
+evolves_from = ""
+health = 6
+moves = Array[ExtResource("2_uunbf")]([SubResource("Resource_0aer0"), SubResource("Resource_l3fmt")])
+effect = 0
+target = 0
+text = ""

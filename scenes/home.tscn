@@ -1,0 +1,133 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/home.gd" id="1_w18ys"]
+[ext_resource type="PackedScene" path="res://scenes/showcase.tscn" id="2_reixx"]
+[ext_resource type="Script" path="res://scripts/world/showcase.gd" id="3_uhids"]
+
+[node name="Home" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1_w18ys")
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 52.0
+horizontal_scroll_mode = 0
+
+[node name="Margin" type="MarginContainer" parent="Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/margin_left = 30
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 30
+theme_override_constants/margin_bottom = 20
+
+[node name="Rows" type="VBoxContainer" parent="Scroll/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Welcome" type="HBoxContainer" parent="Scroll/Margin/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 30
+
+[node name="Words" type="VBoxContainer" parent="Scroll/Margin/Rows/Welcome"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Headline" type="Label" parent="Scroll/Margin/Rows/Welcome/Words"]
+layout_mode = 2
+theme_type_variation = &"Title"
+text = "Raise fierce spirits.
+Defend three lanes."
+
+[node name="Steps" type="Label" parent="Scroll/Margin/Rows/Welcome/Words"]
+layout_mode = 2
+text = "1.  Put creatures into your three lanes.
+2.  Attack whatever stands opposite. Empty lanes let you hit your rival.
+3.  Evolve your creatures, and set face-down traps to catch your rival out.
+
+Bring your rival's health to 0 to win."
+autowrap_mode = 2
+
+[node name="Showcase" type="SubViewportContainer" parent="Scroll/Margin/Rows/Welcome" instance=ExtResource("2_reixx")]
+custom_minimum_size = Vector2(560, 260)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 6
+stretch = true
+script = ExtResource("3_uhids")
+card_ids = Array[String](["grittle", "stokejaw", "forgemaw"])
+
+[node name="Choose" type="Label" parent="Scroll/Margin/Rows"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "Choose your deck"
+
+[node name="Decks" type="HFlowContainer" parent="Scroll/Margin/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+
+[node name="Setup" type="HBoxContainer" parent="Scroll/Margin/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="RivalDeckBox" type="VBoxContainer" parent="Scroll/Margin/Rows/Setup"]
+layout_mode = 2
+
+[node name="L" type="Label" parent="Scroll/Margin/Rows/Setup/RivalDeckBox"]
+layout_mode = 2
+theme_type_variation = &"Soft"
+text = "Rival's deck"
+
+[node name="RivalDeck" type="OptionButton" parent="Scroll/Margin/Rows/Setup/RivalDeckBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(210, 0)
+layout_mode = 2
+
+[node name="SkillBox" type="VBoxContainer" parent="Scroll/Margin/Rows/Setup"]
+layout_mode = 2
+
+[node name="L" type="Label" parent="Scroll/Margin/Rows/Setup/SkillBox"]
+layout_mode = 2
+theme_type_variation = &"Soft"
+text = "Rival's skill"
+
+[node name="Skill" type="OptionButton" parent="Scroll/Margin/Rows/Setup/SkillBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+selected = 0
+item_count = 2
+popup/item_0/text = "Relaxed"
+popup/item_0/id = 0
+popup/item_1/text = "Sharp"
+popup/item_1/id = 1
+
+[node name="Tips" type="CheckBox" parent="Scroll/Margin/Rows/Setup"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 8
+text = "Show tips while I learn"
+
+[node name="Gap" type="Control" parent="Scroll/Margin/Rows/Setup"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Start" type="Button" parent="Scroll/Margin/Rows/Setup"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 48)
+layout_mode = 2
+size_flags_vertical = 8
+theme_type_variation = &"Primary"
+theme_override_font_sizes/font_size = 19
+text = "Start battle"

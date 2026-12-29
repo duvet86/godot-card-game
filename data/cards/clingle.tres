@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/clingle.glb" id="1_4rsbl"]
+[ext_resource type="Script" path="res://scripts/data/move_data.gd" id="2_rw8r6"]
+[ext_resource type="Texture2D" path="res://assets/pictures/clingle.png" id="3_a1q1r"]
+[ext_resource type="Script" path="res://scripts/data/card_data.gd" id="4_r0j4f"]
+
+[sub_resource type="Resource" id="Resource_apddc"]
+script = ExtResource("2_rw8r6")
+name = "Pinch"
+cost = 0
+damage = 1
+burn = 0
+root = false
+splash = 0
+shield = 0
+heal = 0
+draw = 0
+
+[sub_resource type="Resource" id="Resource_i8jiw"]
+script = ExtResource("2_rw8r6")
+name = "Clamp Shut"
+cost = 1
+damage = 2
+burn = 0
+root = false
+splash = 0
+shield = 2
+heal = 0
+draw = 0
+
+[resource]
+script = ExtResource("4_r0j4f")
+name = "Clingle"
+kind = 0
+cost = 2
+model = ExtResource("1_4rsbl")
+picture = ExtResource("3_a1q1r")
+element = 5
+form = 1
+evolves_from = ""
+health = 7
+moves = Array[ExtResource("2_rw8r6")]([SubResource("Resource_apddc"), SubResource("Resource_i8jiw")])
+effect = 0
+target = 0
+text = ""

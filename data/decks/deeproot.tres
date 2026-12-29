@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="DeckData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/deck_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+name = "Deeproot"
+about = "Heals, and stops enemies attacking"
+cards = {
+"kindred": 2,
+"broth": 1,
+"snare": 1,
+"oil": 2,
+"tripwire": 1,
+"emberjar": 1,
+"dunkit": 3,
+"brinebell": 2,
+"fathomoor": 1,
+"clingle": 3,
+"barnacrag": 2,
+"stumplet": 3,
+"fernarch": 2,
+"eldergrove": 1,
+"burrlo": 3,
+"thistlemaw": 2
+}

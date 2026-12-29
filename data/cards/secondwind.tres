@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/secondwind.glb" id="1_i4i5f"]
+[ext_resource type="Script" path="res://scripts/data/move_data.gd" id="2_kaniv"]
+[ext_resource type="Texture2D" path="res://assets/pictures/secondwind.png" id="3_yjhwg"]
+[ext_resource type="Script" path="res://scripts/data/card_data.gd" id="4_ivayd"]
+
+[resource]
+script = ExtResource("4_ivayd")
+name = "Second Wind"
+kind = 1
+cost = 2
+model = ExtResource("1_i4i5f")
+picture = ExtResource("3_yjhwg")
+element = 0
+form = 0
+evolves_from = ""
+health = 0
+moves = Array[ExtResource("2_kaniv")]([])
+effect = 3
+target = 1
+text = "A creature that attacked may attack again."

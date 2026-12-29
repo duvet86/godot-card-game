@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/dunkit.glb" id="1_r1ae8"]
+[ext_resource type="Script" path="res://scripts/data/move_data.gd" id="2_8jcr4"]
+[ext_resource type="Texture2D" path="res://assets/pictures/dunkit.png" id="3_fo4on"]
+[ext_resource type="Script" path="res://scripts/data/card_data.gd" id="4_a6vta"]
+
+[sub_resource type="Resource" id="Resource_v770g"]
+script = ExtResource("2_8jcr4")
+name = "Bonk"
+cost = 0
+damage = 1
+burn = 0
+root = false
+splash = 0
+shield = 0
+heal = 0
+draw = 0
+
+[sub_resource type="Resource" id="Resource_y4ojq"]
+script = ExtResource("2_8jcr4")
+name = "Bilge Spray"
+cost = 1
+damage = 2
+burn = 0
+root = false
+splash = 0
+shield = 0
+heal = 1
+draw = 0
+
+[resource]
+script = ExtResource("4_a6vta")
+name = "Dunkit"
+kind = 0
+cost = 1
+model = ExtResource("1_r1ae8")
+picture = ExtResource("3_fo4on")
+element = 5
+form = 1
+evolves_from = ""
+health = 6
+moves = Array[ExtResource("2_8jcr4")]([SubResource("Resource_v770g"), SubResource("Resource_y4ojq")])
+effect = 0
+target = 0
+text = ""

@@ -1,0 +1,48 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/deck_button.gd" id="1_6pkjc"]
+
+[node name="DeckButton" type="Button"]
+custom_minimum_size = Vector2(230, 228)
+theme_type_variation = &"DeckChoice"
+toggle_mode = true
+script = ExtResource("1_6pkjc")
+
+[node name="Rows" type="VBoxContainer" parent="."]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = -8.0
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Picture" type="TextureRect" parent="Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 112)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Name" type="Label" parent="Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "Deck"
+
+[node name="About" type="Label" parent="Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"Soft"
+text = "About"
+autowrap_mode = 2
+
+[node name="Elements" type="HBoxContainer" parent="Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5

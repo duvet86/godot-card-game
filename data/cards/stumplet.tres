@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/stumplet.glb" id="1_cihbg"]
+[ext_resource type="Script" path="res://scripts/data/move_data.gd" id="2_qwyey"]
+[ext_resource type="Texture2D" path="res://assets/pictures/stumplet.png" id="3_jf6dp"]
+[ext_resource type="Script" path="res://scripts/data/card_data.gd" id="4_64qg7"]
+
+[sub_resource type="Resource" id="Resource_gv7fl"]
+script = ExtResource("2_qwyey")
+name = "Tap"
+cost = 0
+damage = 1
+burn = 0
+root = false
+splash = 0
+shield = 0
+heal = 0
+draw = 0
+
+[sub_resource type="Resource" id="Resource_geo6b"]
+script = ExtResource("2_qwyey")
+name = "Tangle"
+cost = 1
+damage = 1
+burn = 0
+root = true
+splash = 0
+shield = 0
+heal = 0
+draw = 0
+
+[resource]
+script = ExtResource("4_64qg7")
+name = "Stumplet"
+kind = 0
+cost = 1
+model = ExtResource("1_cihbg")
+picture = ExtResource("3_jf6dp")
+element = 2
+form = 1
+evolves_from = ""
+health = 6
+moves = Array[ExtResource("2_qwyey")]([SubResource("Resource_gv7fl"), SubResource("Resource_geo6b")])
+effect = 0
+target = 0
+text = ""

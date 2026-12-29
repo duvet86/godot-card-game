@@ -1,0 +1,14 @@
+class_name MoveRow
+extends Button
+## One move: spark cost, name, effects and damage. A button on the board, plain text on cards.
+
+
+func show_move(move: MoveData, damage: int, strong := false, knockout := false, too_dear := false) -> void:
+	%Cost.text = str(move.cost)
+	%Cost.theme_type_variation = &"CostShort" if too_dear else &"Cost"
+	%Name.text = move.name
+	%Effects.text = move.summary()
+	%Effects.visible = %Effects.text != ""
+	%Damage.text = str(damage)
+	%Damage.theme_type_variation = &"DamageStrong" if strong else &"Damage"
+	%Knockout.visible = knockout

@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/fernarch.glb" id="1_13nbq"]
+[ext_resource type="Script" path="res://scripts/data/move_data.gd" id="2_ce6hr"]
+[ext_resource type="Texture2D" path="res://assets/pictures/fernarch.png" id="3_typ8e"]
+[ext_resource type="Script" path="res://scripts/data/card_data.gd" id="4_64o8q"]
+
+[sub_resource type="Resource" id="Resource_sjj57"]
+script = ExtResource("2_ce6hr")
+name = "Frond Slap"
+cost = 0
+damage = 2
+burn = 0
+root = false
+splash = 0
+shield = 0
+heal = 0
+draw = 0
+
+[sub_resource type="Resource" id="Resource_niaa3"]
+script = ExtResource("2_ce6hr")
+name = "Snarl"
+cost = 2
+damage = 4
+burn = 0
+root = true
+splash = 0
+shield = 0
+heal = 0
+draw = 0
+
+[resource]
+script = ExtResource("4_64o8q")
+name = "Fernarch"
+kind = 0
+cost = 2
+model = ExtResource("1_13nbq")
+picture = ExtResource("3_typ8e")
+element = 2
+form = 2
+evolves_from = "stumplet"
+health = 10
+moves = Array[ExtResource("2_ce6hr")]([SubResource("Resource_sjj57"), SubResource("Resource_niaa3")])
+effect = 0
+target = 0
+text = ""

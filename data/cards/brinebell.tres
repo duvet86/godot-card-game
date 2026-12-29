@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/brinebell.glb" id="1_lsqcl"]
+[ext_resource type="Script" path="res://scripts/data/move_data.gd" id="2_c40y5"]
+[ext_resource type="Texture2D" path="res://assets/pictures/brinebell.png" id="3_tfbjg"]
+[ext_resource type="Script" path="res://scripts/data/card_data.gd" id="4_66yrt"]
+
+[sub_resource type="Resource" id="Resource_ekby6"]
+script = ExtResource("2_c40y5")
+name = "Toll"
+cost = 0
+damage = 2
+burn = 0
+root = false
+splash = 0
+shield = 0
+heal = 0
+draw = 0
+
+[sub_resource type="Resource" id="Resource_s65ag"]
+script = ExtResource("2_c40y5")
+name = "Pressure Drop"
+cost = 2
+damage = 4
+burn = 0
+root = false
+splash = 0
+shield = 0
+heal = 2
+draw = 0
+
+[resource]
+script = ExtResource("4_66yrt")
+name = "Brinebell"
+kind = 0
+cost = 2
+model = ExtResource("1_lsqcl")
+picture = ExtResource("3_tfbjg")
+element = 5
+form = 2
+evolves_from = "dunkit"
+health = 10
+moves = Array[ExtResource("2_c40y5")]([SubResource("Resource_ekby6"), SubResource("Resource_s65ag")])
+effect = 0
+target = 0
+text = ""

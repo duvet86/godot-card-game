@@ -1,0 +1,49 @@
+class_name DeckData
+extends Resource
+## A ready-made deck. Every .tres file in res://data/decks is offered on the home screen.
+
+const SIZE := 30
+const MAX_COPIES := 3
+const MIN_FIRST_FORMS := 8
+
+@export var name := ""
+@export var about := ""
+## Card id to number of copies.
+@export var cards: Dictionary = {}
+
+var id := ""
+
+
+func total() -> int:
+	var n := 0
+	for count: int in cards.values():
+		n += count
+	return n
+
+
+func card_list() -> Array[String]:
+	var out: Array[String] = []
+	for card_id: String in cards:
+		for i in int(cards[card_id]):
+			out.append(card_id)
+	return out
+
+
+## Everything that stops this deck being played. Empty means it's legal.
+func problems() -> PackedStringArray:
+	var out: PackedStringArray = []
+	if total() != SIZE:
+		out.append("Needs %d cards, has %d." % [SIZE, total()])
+	var first_forms := 0
+	for card_id: String in cards:
+		var card := Cards.find(card_id)
+		if card == null:
+			out.append("Unknown card: %s." % card_id)
+			continue
+		if cards[card_id] > MAX_COPIES:
+			out.append("No more than %d copies of %s." % [MAX_COPIES, card.name])
+		if card.form == 1:
+			first_forms += cards[card_id]
+	if first_forms < MIN_FIRST_FORMS:
+		out.append("Needs at least %d first-form creatures, has %d." % [MIN_FIRST_FORMS, first_forms])
+	return out

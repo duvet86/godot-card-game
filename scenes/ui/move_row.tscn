@@ -1,0 +1,73 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/move_row.gd" id="1_x01in"]
+
+[node name="MoveRow" type="Button"]
+custom_minimum_size = Vector2(0, 40)
+size_flags_horizontal = 3
+theme_type_variation = &"MoveButton"
+script = ExtResource("1_x01in")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 1.0
+offset_right = -6.0
+offset_bottom = -1.0
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Cost" type="Label" parent="Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+theme_type_variation = &"Cost"
+text = "0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Words" type="VBoxContainer" parent="Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = -3
+alignment = 1
+
+[node name="Name" type="Label" parent="Row/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CardBold"
+text = "Move"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Effects" type="Label" parent="Row/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CardSmall"
+text = "Effects"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Result" type="VBoxContainer" parent="Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -2
+alignment = 1
+
+[node name="Damage" type="Label" parent="Row/Result"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Damage"
+text = "3"
+horizontal_alignment = 1
+
+[node name="Knockout" type="Label" parent="Row/Result"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"Knockout"
+text = "KO"
+horizontal_alignment = 1

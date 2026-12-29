@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/shardle.glb" id="1_jmpdm"]
+[ext_resource type="Script" path="res://scripts/data/move_data.gd" id="2_ap1kl"]
+[ext_resource type="Texture2D" path="res://assets/pictures/shardle.png" id="3_5q05p"]
+[ext_resource type="Script" path="res://scripts/data/card_data.gd" id="4_q4er6"]
+
+[sub_resource type="Resource" id="Resource_hm2q7"]
+script = ExtResource("2_ap1kl")
+name = "Chip"
+cost = 0
+damage = 2
+burn = 0
+root = false
+splash = 0
+shield = 0
+heal = 0
+draw = 0
+
+[sub_resource type="Resource" id="Resource_6xjt4"]
+script = ExtResource("2_ap1kl")
+name = "Crack Open"
+cost = 1
+damage = 3
+burn = 0
+root = false
+splash = 0
+shield = 0
+heal = 0
+draw = 0
+
+[resource]
+script = ExtResource("4_q4er6")
+name = "Shardle"
+kind = 0
+cost = 2
+model = ExtResource("1_jmpdm")
+picture = ExtResource("3_5q05p")
+element = 3
+form = 1
+evolves_from = ""
+health = 6
+moves = Array[ExtResource("2_ap1kl")]([SubResource("Resource_hm2q7"), SubResource("Resource_6xjt4")])
+effect = 0
+target = 0
+text = ""

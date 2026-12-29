@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/kilnmoth.glb" id="1_ejamx"]
+[ext_resource type="Script" path="res://scripts/data/move_data.gd" id="2_aowr7"]
+[ext_resource type="Texture2D" path="res://assets/pictures/kilnmoth.png" id="3_da1ei"]
+[ext_resource type="Script" path="res://scripts/data/card_data.gd" id="4_lh4jm"]
+
+[sub_resource type="Resource" id="Resource_ruksv"]
+script = ExtResource("2_aowr7")
+name = "Singe"
+cost = 0
+damage = 3
+burn = 0
+root = false
+splash = 0
+shield = 0
+heal = 0
+draw = 0
+
+[sub_resource type="Resource" id="Resource_d4y1i"]
+script = ExtResource("2_aowr7")
+name = "Furnace Dive"
+cost = 2
+damage = 6
+burn = 0
+root = false
+splash = 0
+shield = 0
+heal = 0
+draw = 0
+
+[resource]
+script = ExtResource("4_lh4jm")
+name = "Kilnmoth"
+kind = 0
+cost = 2
+model = ExtResource("1_ejamx")
+picture = ExtResource("3_da1ei")
+element = 1
+form = 2
+evolves_from = "sootle"
+health = 9
+moves = Array[ExtResource("2_aowr7")]([SubResource("Resource_ruksv"), SubResource("Resource_d4y1i")])
+effect = 0
+target = 0
+text = ""

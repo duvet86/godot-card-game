@@ -1,0 +1,67 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/showcase.gd" id="1_51d8l"]
+
+[sub_resource type="Environment" id="Environment_uwtp6"]
+resource_local_to_scene = true
+background_mode = 1
+background_color = Color(0.227451, 0.101961, 0.0784314, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.72549, 0.776471, 0.901961, 1)
+ambient_light_energy = 0.42
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.227451, 0.101961, 0.0784314, 1)
+fog_density = 1.0
+fog_depth_begin = 9.0
+fog_depth_end = 22.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bcga6"]
+resource_local_to_scene = true
+albedo_color = Color(0.352941, 0.164706, 0.109804, 1)
+roughness = 0.85
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pu2yj"]
+top_radius = 30.0
+bottom_radius = 30.0
+height = 0.1
+radial_segments = 48
+rings = 1
+
+[node name="Showcase" type="SubViewportContainer"]
+custom_minimum_size = Vector2(200, 190)
+mouse_default_cursor_shape = 6
+stretch = true
+script = ExtResource("1_51d8l")
+
+[node name="Viewport" type="SubViewport" parent="."]
+own_world_3d = true
+handle_input_locally = false
+msaa_3d = 2
+
+[node name="Environment" type="WorldEnvironment" parent="Viewport"]
+unique_name_in_owner = true
+environment = SubResource("Environment_uwtp6")
+
+[node name="Sun" type="DirectionalLight3D" parent="Viewport"]
+transform = Transform3D(0.813733, 0.440636, -0.379049, 0, 0.652141, 0.758098, 0.581238, -0.61689, 0.530669, -5, 10, 7)
+light_color = Color(1, 0.886275, 0.709804, 1)
+light_energy = 0.85
+shadow_enabled = true
+shadow_blur = 1.2
+directional_shadow_mode = 0
+directional_shadow_max_distance = 20.0
+
+[node name="Camera" type="Camera3D" parent="Viewport"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 7)
+fov = 30.0
+
+[node name="Floor" type="MeshInstance3D" parent="Viewport"]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+material_override = SubResource("StandardMaterial3D_bcga6")
+mesh = SubResource("CylinderMesh_pu2yj")
+
+[node name="Stands" type="Node3D" parent="Viewport"]
+unique_name_in_owner = true

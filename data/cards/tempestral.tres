@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/tempestral.glb" id="1_5eli2"]
+[ext_resource type="Script" path="res://scripts/data/move_data.gd" id="2_d2jdp"]
+[ext_resource type="Texture2D" path="res://assets/pictures/tempestral.png" id="3_lbavh"]
+[ext_resource type="Script" path="res://scripts/data/card_data.gd" id="4_4fb8s"]
+
+[sub_resource type="Resource" id="Resource_4a72s"]
+script = ExtResource("2_d2jdp")
+name = "Squall"
+cost = 0
+damage = 3
+burn = 0
+root = false
+splash = 0
+shield = 0
+heal = 0
+draw = 0
+
+[sub_resource type="Resource" id="Resource_8d0di"]
+script = ExtResource("2_d2jdp")
+name = "Eye of the Storm"
+cost = 3
+damage = 6
+burn = 0
+root = false
+splash = 2
+shield = 0
+heal = 0
+draw = 1
+
+[resource]
+script = ExtResource("4_4fb8s")
+name = "Tempestral"
+kind = 0
+cost = 3
+model = ExtResource("1_5eli2")
+picture = ExtResource("3_lbavh")
+element = 4
+form = 3
+evolves_from = "billowick"
+health = 14
+moves = Array[ExtResource("2_d2jdp")]([SubResource("Resource_4a72s"), SubResource("Resource_8d0di")])
+effect = 0
+target = 0
+text = ""

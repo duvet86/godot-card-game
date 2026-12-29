@@ -1,0 +1,128 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/card_view.gd" id="1_vgx4y"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1mnca"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(1, 0.811765, 0.290196, 1)
+border_color = Color(0.235294, 0.384314, 0.356863, 1)
+corner_radius_top_left = 11
+corner_radius_top_right = 11
+corner_radius_bottom_right = 11
+corner_radius_bottom_left = 11
+
+[node name="CardView" type="Button"]
+custom_minimum_size = Vector2(164, 206)
+theme_type_variation = &"CardButton"
+script = ExtResource("1_vgx4y")
+
+[node name="Chosen" type="Panel" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -4.0
+offset_top = -4.0
+offset_right = 4.0
+offset_bottom = 4.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_1mnca")
+
+[node name="Paper" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_type_variation = &"Paper"
+
+[node name="Rows" type="VBoxContainer" parent="Paper"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Top" type="HBoxContainer" parent="Paper/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Cost" type="Label" parent="Paper/Rows/Top"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+theme_type_variation = &"Cost"
+text = "1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Name" type="Label" parent="Paper/Rows/Top"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CardName"
+text = "Name"
+clip_text = true
+
+[node name="Picture" type="TextureRect" parent="Paper/Rows"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Kind" type="HBoxContainer" parent="Paper/Rows"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Type" type="Label" parent="Paper/Rows/Kind"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"CardSmall"
+text = "Type"
+clip_text = true
+
+[node name="Health" type="Label" parent="Paper/Rows/Kind"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"CardBold"
+text = "6 HP"
+
+[node name="Body" type="PanelContainer" parent="Paper/Rows"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_type_variation = &"PaperInner"
+
+[node name="Moves" type="VBoxContainer" parent="Paper/Rows/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Text" type="Label" parent="Paper/Rows/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 1
+theme_type_variation = &"CardSmall"
+autowrap_mode = 2
+
+[node name="Reason" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -49.0
+offset_top = 44.0
+offset_right = 49.0
+offset_bottom = 66.0
+grow_horizontal = 2
+theme_type_variation = &"Reason"
+text = "Needs Grittle"
+horizontal_alignment = 1

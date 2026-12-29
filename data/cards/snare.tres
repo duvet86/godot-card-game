@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/snare.glb" id="1_2bm4q"]
+[ext_resource type="Script" path="res://scripts/data/move_data.gd" id="2_lfdeb"]
+[ext_resource type="Texture2D" path="res://assets/pictures/snare.png" id="3_8tgml"]
+[ext_resource type="Script" path="res://scripts/data/card_data.gd" id="4_y8mbv"]
+
+[resource]
+script = ExtResource("4_y8mbv")
+name = "Snare Thread"
+kind = 1
+cost = 1
+model = ExtResource("1_2bm4q")
+picture = ExtResource("3_8tgml")
+element = 0
+form = 0
+evolves_from = ""
+health = 0
+moves = Array[ExtResource("2_lfdeb")]([])
+effect = 5
+target = 2
+text = "Root an enemy: it skips its next attack."

@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/forgemaw.glb" id="1_ajfrc"]
+[ext_resource type="Script" path="res://scripts/data/move_data.gd" id="2_nuifo"]
+[ext_resource type="Texture2D" path="res://assets/pictures/forgemaw.png" id="3_5yq1g"]
+[ext_resource type="Script" path="res://scripts/data/card_data.gd" id="4_rb201"]
+
+[sub_resource type="Resource" id="Resource_aghak"]
+script = ExtResource("2_nuifo")
+name = "Iron Bite"
+cost = 0
+damage = 3
+burn = 0
+root = false
+splash = 0
+shield = 0
+heal = 0
+draw = 0
+
+[sub_resource type="Resource" id="Resource_gbdkj"]
+script = ExtResource("2_nuifo")
+name = "Open Furnace"
+cost = 3
+damage = 6
+burn = 1
+root = false
+splash = 2
+shield = 0
+heal = 0
+draw = 0
+
+[resource]
+script = ExtResource("4_rb201")
+name = "Forgemaw"
+kind = 0
+cost = 3
+model = ExtResource("1_ajfrc")
+picture = ExtResource("3_5yq1g")
+element = 1
+form = 3
+evolves_from = "stokejaw"
+health = 14
+moves = Array[ExtResource("2_nuifo")]([SubResource("Resource_aghak"), SubResource("Resource_gbdkj")])
+effect = 0
+target = 0
+text = ""
