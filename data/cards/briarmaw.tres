@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/briarmaw.glb" id="1"]
+[ext_resource type="Script" path="res://scripts/data/move_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/pictures/briarmaw.png" id="3"]
+[ext_resource type="Script" path="res://scripts/data/card_data.gd" id="4"]
+
+[sub_resource type="Resource" id="Resource_a"]
+script = ExtResource("2")
+name = "Gnash"
+cost = 0
+damage = 3
+burn = 0
+root = false
+splash = 0
+shield = 0
+heal = 0
+draw = 0
+
+[sub_resource type="Resource" id="Resource_b"]
+script = ExtResource("2")
+name = "Devour"
+cost = 3
+damage = 6
+burn = 0
+root = false
+splash = 0
+shield = 0
+heal = 0
+draw = 0
+tend = 2
+
+[resource]
+script = ExtResource("4")
+name = "Briarmaw"
+kind = 0
+cost = 3
+model = ExtResource("1")
+picture = ExtResource("3")
+element = 2
+form = 3
+evolves_from = "thistlemaw"
+health = 15
+moves = Array[ExtResource("2")]([SubResource("Resource_a"), SubResource("Resource_b")])
+effect = 0
+target = 0
+text = ""

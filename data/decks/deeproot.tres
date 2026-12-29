@@ -10,17 +10,18 @@ cards = {
 "kindred": 2,
 "broth": 1,
 "snare": 1,
-"oil": 2,
+"oil": 1,
 "tripwire": 1,
-"emberjar": 1,
 "dunkit": 3,
 "brinebell": 2,
 "fathomoor": 1,
 "clingle": 3,
 "barnacrag": 2,
+"tidebastion": 1,
 "stumplet": 3,
 "fernarch": 2,
 "eldergrove": 1,
 "burrlo": 3,
-"thistlemaw": 2
+"thistlemaw": 2,
+"briarmaw": 1
 }

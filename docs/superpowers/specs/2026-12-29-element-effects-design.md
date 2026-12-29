@@ -25,6 +25,8 @@ Approved 2026-12-29.
 | Mossfire | 50 | 54 | 48 | 52 |
 | Seacliff | 48 | 46 | 48 | 49 |
 
+Later, larger samples suggest that the 51 for Embergust with Hard was lucky, and that it was nearer 40 to 45.
+
 Single match-ups are still lopsided, up to about 70 to 30, mostly because of which element beats which.
 
 **Next:** a third form for each second line, which needs new models.

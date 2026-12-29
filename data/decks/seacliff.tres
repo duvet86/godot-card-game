@@ -10,16 +10,17 @@ cards = {
 "kindred": 2,
 "ward": 2,
 "oil": 1,
-"slamgate": 2,
-"spikepit": 1,
+"slamgate": 1,
 "cairnip": 3,
 "waymarker": 2,
 "monolode": 1,
 "shardle": 3,
 "druzejaw": 2,
+"geodrake": 1,
 "dunkit": 3,
 "brinebell": 2,
 "fathomoor": 1,
 "clingle": 3,
-"barnacrag": 2
+"barnacrag": 2,
+"tidebastion": 1
 }

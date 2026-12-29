@@ -8,19 +8,19 @@ name = "Embergust"
 about = "Burns enemies and draws extra cards"
 cards = {
 "kindred": 2,
-"secondwind": 1,
-"kettle": 1,
-"broth": 1,
-"emberjar": 2,
 "spikepit": 1,
+"kettle": 1,
+"emberjar": 2,
 "grittle": 3,
 "stokejaw": 2,
 "forgemaw": 1,
 "sootle": 3,
 "kilnmoth": 2,
+"ashmantle": 1,
 "whiffin": 3,
 "billowick": 2,
 "tempestral": 1,
 "kitelet": 3,
-"skysnag": 2
+"skysnag": 2,
+"galehook": 1
 }

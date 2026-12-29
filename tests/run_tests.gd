@@ -140,7 +140,7 @@ func test_sharp_rival_is_unchanged() -> void:
 	var taken := []
 	for i in 10:
 		taken.append_array(check_match(i, Rival.Level.SHARP))
-	expect(str(taken).hash(), 2506359397, "Sharp plays as it always has")
+	expect(str(taken).hash(), 3595481662, "Sharp plays as it always has")
 
 
 ## Lets the Hard rival play until its turn is over.
@@ -417,7 +417,7 @@ func test_every_element_has_its_own_effect() -> void:
 
 
 func test_deck_final_forms() -> void:
-	expect(Cards.starters.mossfire.final_forms(), ["eldergrove", "thistlemaw", "forgemaw", "kilnmoth"],
+	expect(Cards.starters.mossfire.final_forms(), ["eldergrove", "briarmaw", "forgemaw", "ashmantle"],
 			"the last form of each line, without charms and traps")
 	var deck := DeckData.new()
 	deck.cards = {grittle = 3, stokejaw = 2, burrlo = 1, broth = 1}

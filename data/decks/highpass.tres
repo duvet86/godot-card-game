@@ -11,16 +11,17 @@ cards = {
 "secondwind": 1,
 "oil": 1,
 "ward": 1,
-"spikepit": 1,
-"slamgate": 2,
+"slamgate": 1,
 "whiffin": 3,
 "billowick": 2,
 "tempestral": 1,
 "kitelet": 3,
 "skysnag": 2,
+"galehook": 1,
 "cairnip": 3,
 "waymarker": 2,
 "monolode": 1,
 "shardle": 3,
-"druzejaw": 2
+"druzejaw": 2,
+"geodrake": 1
 }
