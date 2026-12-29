@@ -1,0 +1,2 @@
+# Godot writes LF, so keep text files that way on every platform.
+* text=auto eol=lf
