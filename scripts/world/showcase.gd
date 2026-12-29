@@ -8,7 +8,10 @@ const ELEMENT_TINTS: Array[Color] = [
 ]
 const TRAP_TINT := Color("26313f")
 
-## Ids of one to three cards to show side by side.
+## Where each creature stands when four are shown, which needs a wide showcase.
+const PLACES: Array[float] = [-4.4, -1.5, 1.5, 4.4]
+
+## Ids of one, three or four cards to show side by side.
 @export var card_ids: Array[String] = []
 
 var _spin := -0.4
@@ -30,7 +33,9 @@ func show_cards(ids: Array[String]) -> void:
 		var stand := ModelAnimator.new()
 		%Stands.add_child(stand)
 		stand.card = Cards.find(ids[i])
-		stand.position.x = [-1.9, -0.35, 1.6][i] if ids.size() == 3 else 0.0
+		match ids.size():
+			3: stand.position.x = [-1.9, -0.35, 1.6][i]
+			4: stand.position.x = PLACES[i]
 		tallest = maxf(tallest, stand.card.form)
 	_spin = -0.4 if ids.size() == 1 else 0.0
 	var single := ids.size() == 1

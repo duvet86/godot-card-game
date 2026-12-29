@@ -188,6 +188,16 @@ func test_hard_rival_plays_fair() -> void:
 	expect(differences, 0, "hidden cards never change its mind")
 
 
+func test_deck_final_forms() -> void:
+	expect(Cards.starters.mossfire.final_forms(), ["eldergrove", "thistlemaw", "forgemaw", "kilnmoth"],
+			"the last form of each line, without charms and traps")
+	var deck := DeckData.new()
+	deck.cards = {grittle = 3, stokejaw = 2, burrlo = 1, broth = 1}
+	expect(deck.final_forms(), ["stokejaw", "burrlo"], "a line stops at the last form in the deck")
+	for id: String in Cards.starters:
+		expect(Cards.starters[id].final_forms().size(), Showcase.PLACES.size(), "%s fills the showcase" % id)
+
+
 func test_gauntlet_run() -> void:
 	var run := Gauntlet.create(Cards.starters.mossfire, 3)
 	var rivals := run.rivals.duplicate()

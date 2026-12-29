@@ -52,6 +52,7 @@ func show_run(run: Gauntlet) -> void:
 	%SaveDeck.disabled = false
 	%SaveDeck.text = "Save this deck"
 	_show_rivals()
+	_show_creatures()
 	_show_offer()
 	_show_deck()
 	_update_next()
@@ -70,8 +71,31 @@ func _show_rivals() -> void:
 		%Rivals.add_child(label)
 
 
+## The next rival's fully evolved creatures, with the biggest in the middle.
+func _show_creatures() -> void:
+	var stage := _run.stage()
+	%Middle.visible = stage in [Gauntlet.Stage.FIGHT, Gauntlet.Stage.REWARD]
+	if not %Middle.visible:
+		%Showcase.show_cards([] as Array[String])
+		return
+	var rival := _run.rival_deck()
+	# Beside the cards on offer there's less room, so say whose creatures these are.
+	%CreaturesTitle.text = "Next rival: %s, playing %s" % [rival.name, LEVEL_NAMES[_run.level()]]
+	%CreaturesTitle.visible = stage == Gauntlet.Stage.REWARD
+	%Showcase.custom_minimum_size.y = 170 if stage == Gauntlet.Stage.REWARD else 400
+	var line: Array[String] = []
+	var small: Array[String] = []
+	for id in rival.final_forms():
+		(line if Cards.find(id).form == 3 else small).append(id)
+	if small:
+		line.push_front(small.pop_front())
+	line.append_array(small)
+	%Showcase.show_cards(line)
+
+
 func _show_offer() -> void:
 	_empty(%Offer)
+	%Offer.visible = not _run.offer.is_empty()
 	for id in _run.offer:
 		var view: CardView = CARD_VIEW.instantiate()
 		%Offer.add_child(view)

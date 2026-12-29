@@ -29,6 +29,18 @@ func card_list() -> Array[String]:
 	return out
 
 
+## The creatures here that nothing else in the deck evolves from: the end of each line.
+func final_forms() -> Array[String]:
+	var evolving := {}
+	for card_id: String in cards:
+		evolving[Cards.find(card_id).evolves_from] = true
+	var out: Array[String] = []
+	for card_id: String in cards:
+		if Cards.find(card_id).is_creature() and not evolving.has(card_id):
+			out.append(card_id)
+	return out
+
+
 ## Everything that stops this deck being played. Empty means it's legal.
 func problems() -> PackedStringArray:
 	var out: PackedStringArray = []

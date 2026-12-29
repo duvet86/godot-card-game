@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/gauntlet_screen.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/showcase.tscn" id="2"]
 
 [node name="Gauntlet" type="Control"]
 layout_mode = 3
@@ -53,15 +54,37 @@ layout_mode = 2
 theme_type_variation = &"Soft"
 text = "Retries left: 1"
 
+[node name="Middle" type="HBoxContainer" parent="Scroll/Margin/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Offer" type="HBoxContainer" parent="Scroll/Margin/Rows/Middle"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Creatures" type="VBoxContainer" parent="Scroll/Margin/Rows/Middle"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="CreaturesTitle" type="Label" parent="Scroll/Margin/Rows/Middle/Creatures"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "Next rival"
+
+[node name="Showcase" parent="Scroll/Margin/Rows/Middle/Creatures" instance=ExtResource("2")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
 [node name="Reward" type="VBoxContainer" parent="Scroll/Margin/Rows"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 12
-
-[node name="Offer" type="HBoxContainer" parent="Scroll/Margin/Rows/Reward"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 14
 
 [node name="DeckTitle" type="Label" parent="Scroll/Margin/Rows/Reward"]
 unique_name_in_owner = true
