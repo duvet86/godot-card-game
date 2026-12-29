@@ -1,7 +1,7 @@
 extends Control
 ## Pick a deck, a rival and start.
 
-signal start_requested(decks: Array[DeckData], relaxed: bool)
+signal start_requested(decks: Array[DeckData], level: Rival.Level)
 
 const DECK_BUTTON := preload("res://scenes/ui/deck_button.tscn")
 
@@ -53,4 +53,4 @@ func _start() -> void:
 			if deck.id == id:
 				return deck
 		return legal.pick_random()
-	start_requested.emit([find.call(_chosen), find.call(%RivalDeck.get_selected_metadata())] as Array[DeckData], %Skill.selected == 0)
+	start_requested.emit([find.call(_chosen), find.call(%RivalDeck.get_selected_metadata())] as Array[DeckData], %Skill.selected as Rival.Level)

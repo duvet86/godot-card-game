@@ -13,9 +13,9 @@ func _ready() -> void:
 	%Battle.arena = %Arena
 	for id in _tabs:
 		_tabs[id].pressed.connect(show_screen.bind(id))
-	%Home.start_requested.connect(func(decks: Array[DeckData], relaxed: bool) -> void:
+	%Home.start_requested.connect(func(decks: Array[DeckData], level: Rival.Level) -> void:
 		show_screen("battle")
-		%Battle.start(decks, relaxed)
+		%Battle.start(decks, level)
 		%BattleTab.show())
 	%Battle.change_decks.connect(show_screen.bind("home"))
 	%LogTab.pressed.connect(%Battle.toggle_log)

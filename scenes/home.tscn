@@ -107,11 +107,13 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 selected = 0
-item_count = 2
+item_count = 3
 popup/item_0/text = "Relaxed"
 popup/item_0/id = 0
 popup/item_1/text = "Sharp"
 popup/item_1/id = 1
+popup/item_2/text = "Hard"
+popup/item_2/id = 2
 
 [node name="Tips" type="CheckBox" parent="Scroll/Margin/Rows/Setup"]
 unique_name_in_owner = true

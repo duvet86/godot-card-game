@@ -16,7 +16,7 @@ var arena: Arena
 var state: MatchState
 
 var _decks: Array[DeckData] = []
-var _relaxed := true
+var _level := Rival.Level.RELAXED
 var _selected := -1
 ## Lane of the creature you are choosing a new lane for, or -1.
 var _moving := -1
@@ -42,7 +42,7 @@ func _ready() -> void:
 	%EndTurn.pressed.connect(func() -> void: act({type = "end"}))
 	%Undo.pressed.connect(_take_back)
 	%UseCard.pressed.connect(func() -> void: act(_free_action(_selected)))
-	%Again.pressed.connect(func() -> void: start(_decks, _relaxed))
+	%Again.pressed.connect(func() -> void: start(_decks, _level))
 	%ChangeDecks.pressed.connect(func() -> void: change_decks.emit())
 	%RivalTimer.timeout.connect(_rival_move)
 	resized.connect(_place_zones.call_deferred)
@@ -63,9 +63,9 @@ func in_progress() -> bool:
 	return state != null and state.winner == -1
 
 
-func start(decks: Array[DeckData], relaxed: bool, random_seed := randi(), first := randi() % 2) -> void:
+func start(decks: Array[DeckData], level: Rival.Level, random_seed := randi(), first := randi() % 2) -> void:
 	_decks = decks
-	_relaxed = relaxed
+	_level = level
 	state = MatchState.create(decks, random_seed, first)
 	_selected = -1
 	_moving = -1
@@ -122,7 +122,7 @@ func _queue_rival() -> void:
 
 func _rival_move() -> void:
 	if in_progress() and state.active == RIVAL:
-		_perform(Rival.choose(state, _relaxed))
+		_perform(Rival.choose(state, _level))
 
 
 func _take_back() -> void:

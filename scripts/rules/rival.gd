@@ -2,9 +2,25 @@ class_name Rival
 extends RefCounted
 ## The computer player. It tries each legal action on a copy of the match, scores the
 ## result and takes the best. It never looks at your hand, your deck or what your traps are.
+## The Hard rival does the same with whole sequences of actions.
+
+## In the order of the menu on the home screen.
+enum Level { RELAXED, SHARP, HARD }
+
+## How many sequences Hard keeps at each step, and how many actions ahead it looks.
+const PLANS_KEPT := 5
+const PLAN_LENGTH := 6
+const TRAP_RISK := 1.2
+## What Hard thinks an unseen card, and an evolution ready for one of its creatures, are worth.
+const CARD_VALUE := 1.2
+const EVOLUTION_VALUE := 2.0
+## How much Hard minds the damage you could do in reply.
+const REPLY_WEIGHT := 0.6
 
 
-static func choose(m: MatchState, relaxed := false) -> Dictionary:
+static func choose(m: MatchState, level := Level.SHARP) -> Dictionary:
+	if level == Level.HARD:
+		return _plan(m)
 	var side := m.active
 	var hidden := m.players[1 - side].traps
 	var bare := m.copy()
@@ -23,7 +39,7 @@ static func choose(m: MatchState, relaxed := false) -> Dictionary:
 		var gain := _score(after, side) - now
 		# A face-down card makes attacking in that lane a little less tempting.
 		if action.type == "attack" and hidden[action.lane] != "":
-			gain -= 1.2
+			gain -= TRAP_RISK
 		if gain > 0.05:
 			options.append(action)
 		if gain > best_gain:
@@ -32,7 +48,7 @@ static func choose(m: MatchState, relaxed := false) -> Dictionary:
 	if options.is_empty():
 		return {type = "end"}
 	# The relaxed rival often picks something reasonable instead of the best.
-	if relaxed and randf() < 0.5:
+	if level == Level.RELAXED and randf() < 0.5:
 		return options.pick_random()
 	return best
 
@@ -84,3 +100,136 @@ static func _guard_value(mine: Kith, theirs: Kith) -> float:
 		worst = maxi(worst, MatchState.attack_damage(theirs, i, open))
 	var life := mine.health_left() + mine.shield
 	return 3 + mine.card.form * 1.5 if worst >= life and ceili(worst / 2.0) < life else 0.4
+
+
+# ---------- Hard ----------
+
+## Finds the best sequence of actions for the rest of the turn and returns its first one.
+## It is called again after every action, so it can change its mind when something happens.
+static func _plan(m: MatchState) -> Dictionary:
+	var side := m.active
+	var start := m.copy()
+	start.history.clear()
+	var foe := start.players[1 - side]
+	var trapped: Array[bool] = []
+	for lane in MatchState.LANES:
+		trapped.append(foe.traps[lane] != "")
+	foe.traps = ["", "", ""]
+	foe.hand.clear()
+
+	var best := {}
+	var best_value := _plan_value(start, side) + 0.05
+	# Each plan is {state, first action, trapped lanes not yet attacked, bonus}.
+	var plans: Array[Dictionary] = [{state = start, first = {}, trapped = trapped, bonus = 0.0}]
+	var seen := {}
+	for step in PLAN_LENGTH:
+		var longer: Array[Dictionary] = []
+		for plan in plans:
+			var before: MatchState = plan.state
+			for action in before.legal_actions():
+				if action.type == "end":
+					continue
+				var after := before.copy()
+				after.apply(action)
+				var next := {state = after, first = plan.first if plan.first else action,
+						trapped = plan.trapped, bonus = plan.bonus}
+				if action.type == "attack" and plan.trapped[action.lane]:
+					next.trapped = plan.trapped.duplicate()
+					next.trapped[action.lane] = false
+					next.bonus -= TRAP_RISK
+				var drew := _forget_drawn_cards(before, after, action, side)
+				next.bonus += drew * CARD_VALUE
+				next.value = _plan_value(after, side) + next.bonus
+				if next.value > best_value:
+					best_value = next.value
+					best = next.first
+				# It can't plan with cards it hasn't seen, so a draw ends the plan.
+				if after.winner != -1 or drew > 0:
+					continue
+				# The same actions in another order usually lead to the same place.
+				var place := _describe(after, side)
+				if not seen.has(place):
+					seen[place] = true
+					longer.append(next)
+		if longer.is_empty():
+			break
+		longer.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.value > b.value)
+		plans = longer.slice(0, PLANS_KEPT)
+	return best if best else {type = "end"}
+
+
+## Takes cards just drawn back out of the hand, so the plan can't use what they are.
+## Returns how many there were. Fetching a chosen card isn't a draw.
+static func _forget_drawn_cards(before: MatchState, after: MatchState, action: Dictionary, side: int) -> int:
+	var hand := before.players[side].hand
+	if action.type == "charm" and Cards.find(hand[action.hand]).effect == CardData.Effect.FETCH:
+		return 0
+	var kept := hand.size() - (1 if action.has("hand") else 0)
+	var drew := after.players[side].hand.size() - kept
+	after.players[side].hand.resize(kept)
+	return drew
+
+
+static func _describe(m: MatchState, side: int) -> String:
+	var me := m.players[side]
+	var hand := me.hand.duplicate()
+	hand.sort()
+	var parts := [me.spark, me.shifted, hand, me.traps, m.players[1 - side].health]
+	for p in m.players:
+		for k in p.lanes:
+			parts.append([k.uid, k.card.id, k.damage, k.shield, k.burn, k.rooted, k.guarding, k.attacked_turn] if k else [])
+	return str(parts)
+
+
+## How good the match looks if the turn ended here.
+static func _plan_value(m: MatchState, side: int) -> float:
+	var total := _score(m, side)
+	if m.winner != -1:
+		return total
+	var me := m.players[side]
+	var foe := m.players[1 - side]
+	for lane in MatchState.LANES:
+		var mine := me.lanes[lane]
+		if mine == null:
+			continue
+		# The reply below measures what guarding is worth.
+		total -= _guard_value(mine, foe.lanes[lane])
+		if me.hand.any(func(id: String) -> bool: return Cards.find(id).evolves_from == mine.card.id):
+			total += EVOLUTION_VALUE
+	return total - _worst_reply(me, foe) * REPLY_WEIGHT
+
+
+## The most harm the creatures now facing `me` could do next turn with the spark they'll have.
+static func _worst_reply(me: PlayerState, foe: PlayerState) -> float:
+	# Best {harm, health lost} for each amount of spark spent so far.
+	var totals: Dictionary[int, Vector2] = {0: Vector2.ZERO}
+	var spark := mini(MatchState.MAX_SPARK, foe.spark_cap + 1)
+	for lane in MatchState.LANES:
+		var attacker := foe.lanes[lane]
+		if attacker == null or attacker.rooted:
+			continue
+		var updated := totals.duplicate()
+		for i in attacker.card.moves.size():
+			var harm := _harm(attacker, i, me.lanes[lane])
+			for spent: int in totals:
+				var cost := spent + attacker.card.moves[i].cost
+				var sum := totals[spent] + harm
+				if cost <= spark and (not updated.has(cost) or sum.x > updated[cost].x):
+					updated[cost] = sum
+		totals = updated
+	var worst := 0.0
+	for sum: Vector2 in totals.values():
+		worst = maxf(worst, sum.x + (100.0 if sum.y >= me.health else 0.0))
+	return worst
+
+
+## What one attack would cost its target's owner: (harm as a score, health lost).
+static func _harm(attacker: Kith, move: int, target: Kith) -> Vector2:
+	var damage := MatchState.attack_damage(attacker, move, target)
+	if target == null:
+		return Vector2(damage * 2.0, damage)
+	var hurt := maxi(0, damage - target.shield)
+	if hurt < target.health_left():
+		return Vector2(hurt, 0)
+	var lost := 0 if target.guarding else target.card.form
+	return Vector2(_creature_value(target) + lost * 2.0, lost)

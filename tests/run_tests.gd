@@ -109,17 +109,80 @@ func test_undo() -> void:
 
 
 func test_whole_matches() -> void:
-	var decks: Array = Cards.starters.values()
 	for i in 40:
-		var m := MatchState.create([decks[i % 5], decks[(i * 3 + 1) % 5]], i, i % 2)
-		var steps := 0
-		while m.winner == -1 and steps < 2000:
-			m.apply(Rival.choose(m))
-			steps += 1
-		expect(m.winner != -1, true, "match %d finishes" % i)
-		for p in m.players:
-			var count := p.deck.size() + p.hand.size() + p.discard.size()
+		check_match(i, Rival.Level.SHARP)
+	for i in 5:
+		check_match(i, Rival.Level.HARD)
+
+
+## Plays a match to the end, and returns every action taken.
+func check_match(number: int, level: Rival.Level) -> Array[Dictionary]:
+	var decks: Array = Cards.starters.values()
+	var m := MatchState.create([decks[number % 5], decks[(number * 3 + 1) % 5]], number, number % 2)
+	var taken: Array[Dictionary] = []
+	while m.winner == -1 and taken.size() < 2000:
+		taken.append(Rival.choose(m, level))
+		m.apply(taken.back())
+	var what := "%s match %d" % [Rival.Level.keys()[level], number]
+	expect(m.winner != -1, true, "%s finishes" % what)
+	for p in m.players:
+		var count := p.deck.size() + p.hand.size() + p.discard.size()
+		for lane in 3:
+			count += p.lanes[lane].forms.size() if p.lanes[lane] else 0
+			count += 0 if p.traps[lane] == "" else 1
+		expect(count, DeckData.SIZE, "no cards lost in %s" % what)
+	return taken
+
+
+## Changing cards, decks or rules changes this number too. If that's what you did, and not
+## a change to the rival, put the new number here.
+func test_sharp_rival_is_unchanged() -> void:
+	var taken := []
+	for i in 10:
+		taken.append_array(check_match(i, Rival.Level.SHARP))
+	expect(str(taken).hash(), 556869033, "Sharp plays as it always has")
+
+
+## Lets the Hard rival play until its turn is over.
+func play_turn(m: MatchState) -> void:
+	var side := m.active
+	while m.winner == -1 and m.active == side:
+		m.apply(Rival.choose(m, Rival.Level.HARD))
+
+
+func test_hard_rival_plans_ahead() -> void:
+	var m := board([creature("burrlo")], [], ["secondwind"])
+	m.players[1].health = 4
+	play_turn(m)
+	expect(m.winner, 0, "attacks, uses Second Wind and attacks again to win")
+	m = board([creature("grittle")], [creature("dunkit")], ["kindred"])
+	m.players[0].deck = ["sootle", "stokejaw", "burrlo"]
+	play_turn(m)
+	# It may change lanes afterwards, so look in all of them.
+	var evolved := m.players[0].lanes.any(func(k: Kith) -> bool: return k != null and k.card.id == "stokejaw")
+	expect(evolved, true, "fetches an evolution and plays it")
+
+
+func test_hard_rival_plays_fair() -> void:
+	var decks: Array = Cards.starters.values()
+	var differences := 0
+	for i in 3:
+		var m := MatchState.create([decks[i], decks[i + 1]], i, i % 2)
+		for step in 40:
+			if m.winner != -1:
+				break
+			var other := m.copy()
+			var me := other.players[m.active]
+			var foe := other.players[1 - m.active]
+			me.deck.reverse()
+			other._rng += 1
+			foe.deck.reverse()
+			foe.hand.fill("forgemaw")
 			for lane in 3:
-				count += p.lanes[lane].forms.size() if p.lanes[lane] else 0
-				count += 0 if p.traps[lane] == "" else 1
-			expect(count, DeckData.SIZE, "no cards lost in match %d" % i)
+				if foe.traps[lane]:
+					foe.traps[lane] = "slamgate" if foe.traps[lane] != "slamgate" else "spikepit"
+			var action := Rival.choose(m, Rival.Level.HARD)
+			if Rival.choose(other, Rival.Level.HARD) != action:
+				differences += 1
+			m.apply(action)
+	expect(differences, 0, "hidden cards never change its mind")

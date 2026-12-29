@@ -35,7 +35,7 @@ Tests are plain `test_*` methods in `tests/run_tests.gd`, found by name and run 
 
 **Copies matter.** Undo and the rival both rely on `copy()`. A new field on `MatchState`, `PlayerState` or `Kith` must be added to its `copy()`, and `MatchState` fields to `restore()` as well.
 
-**The rival** (`rival.gd`) looks one action ahead: it applies each legal action to a copy and scores the result with `_score()`. It deliberately ignores the player's hand, deck and trap identities. It only uses a new mechanic if `_score()` shows a gain from it.
+**The rival** (`rival.gd`) has three levels (`Rival.Level`, in the order of the home screen menu). Relaxed and Sharp look one action ahead: they apply each legal action to a copy and score the result with `_score()`. Hard (`_plan()`) searches sequences of actions for the rest of its turn, scores them with `_plan_value()`, and plans again after every action. A level only uses a new mechanic if its scoring shows a gain from it. All levels deliberately ignore the player's hand, deck and trap identities, and Hard also hides its own draws from itself; a test checks this. Another test compares Sharp's play with a recorded hash, which has to be updated after rebalancing cards.
 
 **Randomness in the rules** must go through `MatchState._random()` so that matches can be replayed from their seed.
 
