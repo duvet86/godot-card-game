@@ -1,4 +1,4 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/card_view.gd" id="1_vgx4y"]
 
@@ -14,10 +14,30 @@ corner_radius_top_right = 11
 corner_radius_bottom_right = 11
 corner_radius_bottom_left = 11
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ready"]
+bg_color = Color(0.94902, 0.941176, 0.894118, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
 [node name="CardView" type="Button"]
 custom_minimum_size = Vector2(164, 206)
 theme_type_variation = &"CardButton"
 script = ExtResource("1_vgx4y")
+
+[node name="Ready" type="Panel" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -2.0
+offset_top = -2.0
+offset_right = 2.0
+offset_bottom = 2.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_ready")
 
 [node name="Chosen" type="Panel" parent="."]
 unique_name_in_owner = true

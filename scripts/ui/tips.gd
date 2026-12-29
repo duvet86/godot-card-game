@@ -38,7 +38,7 @@ static func suggest(actions: Array[Dictionary]) -> Dictionary:
 	if can.call("guard") and "attack" in learned:
 		return {id = "guard", text = "A creature in danger? Press Guard instead of attacking. It takes half damage until your next turn."}
 	if can.call("shift") and "attack" in learned:
-		return {id = "shift", text = "Once a turn, the arrows move a creature into the next lane. Use them to line up a better match."}
+		return {id = "shift", text = "Once a turn, you can move a creature to the lane beside it. Drag it there, or press Move and choose a lane."}
 	if can.call("charm"):
 		return {id = "charm", text = "Cream cards are charms: one-off tricks. Drag one onto its target to use it."}
 	if can.call("end") and not actions.any(func(a: Dictionary) -> bool: return a.type == "attack"):

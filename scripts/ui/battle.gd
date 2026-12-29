@@ -18,21 +18,26 @@ var state: MatchState
 var _decks: Array[DeckData] = []
 var _relaxed := true
 var _selected := -1
+## Lane of the creature you are choosing a new lane for, or -1.
+var _moving := -1
 var _notice := ""
 var _undo: MatchState
 var _announced_turn := 0
 var _shown_hand: Array[String] = []
+var _banner: Tween
 
 @onready var _zones: Array[Node] = %Zones.get_children()
 
 
 func _ready() -> void:
 	for zone: Zone in _zones:
-		zone.find_action = _action_for
+		zone.find_action = _dropped_action
 		zone.action_chosen.connect(act)
 		zone.move_pointed.connect(_preview)
 		zone.move_left.connect(_end_preview)
 		zone.asked_about.connect(_describe_creature)
+		zone.move_pressed.connect(func(lane: int) -> void: _start_moving(-1 if _moving == lane else lane))
+		zone.move_dragged.connect(func(lane: int) -> void: _start_moving.call_deferred(lane))
 	%DropArea.set_drag_forwarding(Callable(), _can_drop_anywhere, _drop_anywhere)
 	%EndTurn.pressed.connect(func() -> void: act({type = "end"}))
 	%Undo.pressed.connect(_take_back)
@@ -49,7 +54,7 @@ func _notification(what: int) -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed("ui_cancel") and _selected != -1:
+	if visible and event.is_action_pressed("ui_cancel") and (_selected != -1 or _moving != -1):
 		_select(-1)
 		get_viewport().set_input_as_handled()
 
@@ -63,6 +68,7 @@ func start(decks: Array[DeckData], relaxed: bool, random_seed := randi(), first 
 	_relaxed = relaxed
 	state = MatchState.create(decks, random_seed, first)
 	_selected = -1
+	_moving = -1
 	_notice = ""
 	_undo = null
 	_announced_turn = 0
@@ -87,6 +93,7 @@ func act(action: Dictionary) -> void:
 	if state.active != YOU or action.is_empty():
 		return
 	_selected = -1
+	_moving = -1
 	_notice = ""
 	Tips.learn(action.type)
 	# Anything that deals damage or shows you new cards can't be taken back.
@@ -102,6 +109,8 @@ func _perform(action: Dictionary) -> void:
 		Sound.finish(state.winner == YOU)
 	elif action.type == "end" and state.active == YOU:
 		Sound.play("turn", 0.1)
+	elif action.type == "end":
+		Sound.play("turn", 0.0, 0.7, 0.5)
 	refresh()
 	_queue_rival()
 
@@ -119,16 +128,37 @@ func _rival_move() -> void:
 func _take_back() -> void:
 	state.restore(_undo)
 	_undo = null
-	_selected = -1
-	refresh()
+	_select(-1)
 
 
-# ---------- Choosing cards ----------
+# ---------- Choosing cards and lanes ----------
 
 func _select(index: int) -> void:
 	_selected = index
+	_moving = -1
 	_notice = ""
 	refresh()
+
+
+## Lights up the lanes this creature could move to. -1 cancels.
+func _start_moving(lane: int) -> void:
+	_selected = -1
+	_moving = lane
+	_notice = ""
+	refresh()
+
+
+## Moving the creature in lane `from` to this zone, or {}.
+func _move_action(side: int, lane: int, from: int) -> Dictionary:
+	var action := {type = "shift", lane = from, to = lane}
+	return action if side == YOU and _your_actions().has(action) else {}
+
+
+## What letting go of a dragged card or creature on this zone would do, or {}.
+func _dropped_action(side: int, lane: int, data: Dictionary) -> Dictionary:
+	if data.has("from_lane"):
+		return _move_action(side, lane, data.from_lane)
+	return _action_for(side, lane, data.get("hand", -1))
 
 
 ## What playing hand card `index` onto this zone would do, or {}.
@@ -185,6 +215,8 @@ func _hint(actions: Array[Dictionary], tip: Dictionary) -> String:
 		return last.text if last and last.side == RIVAL else "Your rival is thinking."
 	if _notice:
 		return _notice
+	if _moving != -1:
+		return "Choose a glowing lane for %s. A creature already there swaps places." % state.players[YOU].lanes[_moving].card.name
 	if _selected == -1:
 		if tip:
 			return tip.text
@@ -261,7 +293,7 @@ func _your_actions() -> Array[Dictionary]:
 
 
 func _current_tip(actions: Array[Dictionary]) -> Dictionary:
-	return Tips.suggest(actions) if state.active == YOU and _selected == -1 and in_progress() else {}
+	return Tips.suggest(actions) if state.active == YOU and _selected == -1 and _moving == -1 and in_progress() else {}
 
 
 func refresh() -> void:
@@ -275,14 +307,16 @@ func refresh() -> void:
 	var targets: Array[Vector2i] = []
 	for zone: Zone in _zones:
 		zone.refresh(state, actions)
-		var action := _action_for(zone.side, zone.lane, _selected)
+		var action := _action_for(zone.side, zone.lane, _selected) if _moving == -1 \
+				else _move_action(zone.side, zone.lane, _moving)
+		zone.show_moving(zone.side == YOU and zone.lane == _moving)
 		zone.show_target(action)
 		if action:
 			targets.append(Vector2i(zone.side, zone.lane))
 	arena.highlight(targets)
 
-	%RivalBar.show_player(state.players[RIVAL], true)
-	%YourBar.show_player(state.players[YOU], false)
+	%RivalBar.show_player(state.players[RIVAL], true, in_progress() and not yours)
+	%YourBar.show_player(state.players[YOU], false, yours)
 	_show_hand(actions, yours)
 	%Hint.text = _hint(actions, tip)
 	%HintBox.theme_type_variation = &"HintTip" if tip and _notice == "" else &"Hint"
@@ -297,7 +331,10 @@ func refresh() -> void:
 	var busy := actions.any(func(a: Dictionary) -> bool: return a.type in ["attack", "play", "evolve"])
 	%EndTurn.disabled = not yours
 	%EndTurn.theme_type_variation = &"" if busy or not yours else &"Primary"
-	%EndTurn.text = "End turn" if attackers.is_empty() else "End turn\n%d can still attack" % attackers.size()
+	if in_progress() and not yours:
+		%EndTurn.text = "Rival's turn"
+	else:
+		%EndTurn.text = "End turn" if attackers.is_empty() else "End turn\n%d can still attack" % attackers.size()
 
 	_show_log()
 	_play_music()
@@ -306,7 +343,7 @@ func refresh() -> void:
 		_show_result()
 	elif in_progress() and _announced_turn != state.turn:
 		_announced_turn = state.turn
-		_announce("Your turn" if yours else "Rival's turn")
+		_announce(yours)
 
 
 func _show_hand(actions: Array[Dictionary], yours: bool) -> void:
@@ -412,15 +449,19 @@ func _float(text: String, at: Vector2, delay: float) -> void:
 	tween.tween_callback(label.queue_free)
 
 
-func _announce(text: String) -> void:
-	%Banner.text = text
+## A strip across the arena: gold for your turn, slate for the rival's.
+func _announce(yours: bool) -> void:
+	if _banner:
+		_banner.kill()
+	%Banner.text = "Your turn" if yours else "Rival's turn"
+	%Banner.theme_type_variation = &"Banner" if yours else &"BannerRival"
 	%Banner.show()
 	%Banner.modulate.a = 0.0
-	var tween := create_tween()
-	tween.tween_property(%Banner, "modulate:a", 1.0, 0.18)
-	tween.tween_interval(0.6)
-	tween.tween_property(%Banner, "modulate:a", 0.0, 0.3)
-	tween.tween_callback(%Banner.hide)
+	_banner = create_tween()
+	_banner.tween_property(%Banner, "modulate:a", 1.0, 0.18)
+	_banner.tween_interval(0.9)
+	_banner.tween_property(%Banner, "modulate:a", 0.0, 0.3)
+	_banner.tween_callback(%Banner.hide)
 
 
 func _show_result() -> void:

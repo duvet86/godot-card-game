@@ -30,6 +30,7 @@ theme_override_constants/v_separation = 3
 [node name="Panel" type="PanelContainer" parent="Stack"]
 unique_name_in_owner = true
 layout_mode = 2
+mouse_filter = 1
 theme_type_variation = &"UnitPaper"
 
 [node name="Rows" type="VBoxContainer" parent="Stack/Panel"]
@@ -57,19 +58,13 @@ and lose no health if knocked out."
 theme_type_variation = &"Order"
 text = "Guard"
 
-[node name="Left" type="Button" parent="Stack/Panel/Rows/Top"]
+[node name="Move" type="Button" parent="Stack/Panel/Rows/Top"]
 unique_name_in_owner = true
 layout_mode = 2
-tooltip_text = "Move one lane left"
+tooltip_text = "Move to the lane beside this one, once a turn.
+You can also drag the creature there."
 theme_type_variation = &"Order"
-text = "<"
-
-[node name="Right" type="Button" parent="Stack/Panel/Rows/Top"]
-unique_name_in_owner = true
-layout_mode = 2
-tooltip_text = "Move one lane right"
-theme_type_variation = &"Order"
-text = ">"
+text = "Move"
 
 [node name="HealthText" type="Label" parent="Stack/Panel/Rows/Top"]
 unique_name_in_owner = true

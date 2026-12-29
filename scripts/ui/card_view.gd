@@ -5,12 +5,16 @@ extends Button
 signal drag_started
 
 const MOVE_ROW := preload("res://scenes/ui/move_row.tscn")
+const GREYED := preload("res://themes/greyed.gdshader")
+## How far a card you can't play sinks below the others.
+const SINK := 4.0
 
 var card: CardData
 ## Position in the hand. Dropping the card on the board hands this over.
 var hand_index := -1
 ## Whether it can be played right now, and so dragged.
 var playable := false
+var _paper: StyleBoxFlat
 
 
 func show_card(new_card: CardData) -> void:
@@ -35,18 +39,35 @@ func show_card(new_card: CardData) -> void:
 		row.focus_mode = FOCUS_NONE
 		row.custom_minimum_size.y = 34
 		row.show_move(move, move.damage)
-	var paper: StyleBoxFlat = %Paper.get_theme_stylebox("panel").duplicate()
-	paper.bg_color = card.color()
-	%Paper.add_theme_stylebox_override("panel", paper)
+	_paper = %Paper.get_theme_stylebox("panel").duplicate()
+	_paper.bg_color = card.color()
+	%Paper.add_theme_stylebox_override("panel", _paper)
 
 
 ## `reason` is a short badge saying why the card can't be used, or "".
+## Only cards in your hand are outlined or greyed out.
 func set_state(can_play: bool, chosen: bool, reason := "") -> void:
 	playable = can_play
 	%Reason.text = reason
 	%Reason.visible = reason != ""
-	%Paper.modulate = Color.WHITE if can_play or reason == "" else Color(0.68, 0.7, 0.7)
 	%Chosen.visible = chosen
+	%Ready.visible = hand_index >= 0 and can_play and not chosen
+	_grey_out(hand_index >= 0 and not can_play, 0.0 if chosen else SINK)
+
+
+func _grey_out(grey: bool, sink: float) -> void:
+	var color := card.color()
+	if grey:
+		color = color.lerp(Color.from_hsv(0.0, 0.0, color.get_luminance()), 0.8)
+	_paper.bg_color = color
+	%Paper.modulate = Color(0.6, 0.63, 0.62) if grey else Color.WHITE
+	%Paper.offset_top = sink if grey else 0.0
+	%Paper.offset_bottom = %Paper.offset_top
+	if grey and %Picture.material == null:
+		%Picture.material = ShaderMaterial.new()
+		%Picture.material.shader = GREYED
+	elif not grey:
+		%Picture.material = null
 
 
 func _get_drag_data(at_position: Vector2) -> Variant:

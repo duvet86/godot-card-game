@@ -7,13 +7,18 @@ signal action_chosen(action: Dictionary)
 signal move_pointed(lane: int, move: int)
 signal move_left
 signal asked_about(side: int, lane: int)
+## The Move button was pressed, or the creature is being dragged.
+signal move_pressed(lane: int)
+signal move_dragged(lane: int)
 
 @export_range(0, 1) var side := 0
 @export_range(0, 2) var lane := 0
 
-## Set by the battle screen: finds what dropping a hand card here would do, or {}.
+## Set by the battle screen: finds what dropping a card or creature here would do, or {}.
 var find_action: Callable
 var _target_action := {}
+var _kith: Kith
+var _can_move := false
 
 @onready var _moves: Array[MoveRow] = [%Move1, %Move2]
 
@@ -22,8 +27,7 @@ func _ready() -> void:
 	%Target.pressed.connect(func() -> void: action_chosen.emit(_target_action))
 	%Target.set_drag_forwarding(Callable(), _can_drop_data, _drop_data)
 	%Guard.pressed.connect(func() -> void: action_chosen.emit({type = "guard", lane = lane}))
-	%Left.pressed.connect(func() -> void: action_chosen.emit({type = "shift", lane = lane, to = lane - 1}))
-	%Right.pressed.connect(func() -> void: action_chosen.emit({type = "shift", lane = lane, to = lane + 1}))
+	%Move.pressed.connect(func() -> void: move_pressed.emit(lane))
 	for i in _moves.size():
 		_moves[i].pressed.connect(func() -> void: action_chosen.emit({type = "attack", lane = lane, move = i}))
 		_moves[i].mouse_entered.connect(func() -> void: if not _moves[i].disabled: move_pointed.emit(lane, i))
@@ -41,19 +45,41 @@ func _gui_input(event: InputEvent) -> void:
 		asked_about.emit(side, lane)
 
 
+func _get_drag_data(_at: Vector2) -> Variant:
+	if not _can_move:
+		return null
+	var picture := TextureRect.new()
+	picture.texture = _kith.card.picture
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.size = Vector2(150, 90)
+	# Above the pointer, so the label on the lane below stays readable.
+	picture.position = Vector2(-picture.size.x / 2.0, -picture.size.y - 24.0)
+	var holder := Control.new()
+	holder.add_child(picture)
+	set_drag_preview(holder)
+	move_dragged.emit(lane)
+	return {from_lane = lane}
+
+
 func _can_drop_data(_at: Vector2, data: Variant) -> bool:
-	return data is Dictionary and data.has("hand") and not (find_action.call(side, lane, data.hand) as Dictionary).is_empty()
+	return data is Dictionary and not (find_action.call(side, lane, data) as Dictionary).is_empty()
 
 
 func _drop_data(_at: Vector2, data: Variant) -> void:
-	action_chosen.emit(find_action.call(side, lane, data.hand))
+	action_chosen.emit(find_action.call(side, lane, data))
 
 
 func show_target(action: Dictionary) -> void:
 	_target_action = action
 	%Target.visible = not action.is_empty()
 	if %Target.visible:
-		%TargetLabel.text = {play = "Place here", set = "Set trap", evolve = "Evolve", charm = "Use here"}[action.type]
+		%TargetLabel.text = {play = "Place here", set = "Set trap", evolve = "Evolve", charm = "Use here",
+				shift = "Swap with %s" % _kith.card.name if _kith else "Move here"}[action.type]
+
+
+func show_moving(moving: bool) -> void:
+	%Move.text = "Cancel" if moving else "Move"
 
 
 func show_aim(text: String) -> void:
@@ -71,6 +97,8 @@ func refresh(m: MatchState, actions: Array[Dictionary]) -> void:
 	_clear_tags()
 	if trap:
 		_tag("Trap: " + Cards.find(trap).name if yours else "Face-down trap", &"TagTrap")
+	_kith = kith
+	_can_move = yours and actions.any(func(a: Dictionary) -> bool: return a.type == "shift" and a.lane == lane)
 	%Panel.visible = kith != null
 	if kith == null:
 		return
@@ -92,8 +120,7 @@ func refresh(m: MatchState, actions: Array[Dictionary]) -> void:
 	%Health.max_value = kith.card.health
 	%Health.value = kith.health_left()
 	%Guard.visible = actions.has({type = "guard", lane = lane}) and yours
-	%Left.visible = actions.has({type = "shift", lane = lane, to = lane - 1}) and yours
-	%Right.visible = actions.has({type = "shift", lane = lane, to = lane + 1}) and yours
+	%Move.visible = _can_move
 	for i in _moves.size():
 		var move := kith.card.moves[i]
 		var damage := MatchState.attack_damage(kith, i, foe)
@@ -101,6 +128,7 @@ func refresh(m: MatchState, actions: Array[Dictionary]) -> void:
 		var knockout := allowed and foe != null and damage - foe.shield >= foe.health_left()
 		_moves[i].theme_type_variation = &"MoveButton" if yours else &"MovePlain"
 		_moves[i].disabled = not allowed
+		_moves[i].set_faded(yours and not allowed)
 		_moves[i].mouse_filter = MOUSE_FILTER_STOP if yours else MOUSE_FILTER_IGNORE
 		_moves[i].focus_mode = FOCUS_ALL if allowed else FOCUS_NONE
 		_moves[i].show_move(move, damage, foe != null and damage > move.damage, knockout,

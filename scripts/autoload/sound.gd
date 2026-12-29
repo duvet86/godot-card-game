@@ -50,12 +50,14 @@ func set_muted(muted: bool) -> void:
 	Save.set_setting("muted", muted)
 
 
-func play(effect: String, delay := 0.0) -> void:
+func play(effect: String, delay := 0.0, pitch := 1.0, loudness := 1.0) -> void:
 	if delay > 0.0:
 		await get_tree().create_timer(delay).timeout
 	var voice := _voices[_next_voice]
 	_next_voice = (_next_voice + 1) % VOICES
 	voice.stream = load("res://assets/sounds/%s.wav" % effect)
+	voice.pitch_scale = pitch
+	voice.volume_linear = loudness
 	voice.play()
 
 

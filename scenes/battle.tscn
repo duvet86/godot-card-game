@@ -201,13 +201,14 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="BannerMiddle" type="CenterContainer" parent="."]
+[node name="BannerMiddle" type="VBoxContainer" parent="."]
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_top = 48.0
 offset_bottom = -290.0
 mouse_filter = 2
+alignment = 1
 
 [node name="Banner" type="Label" parent="BannerMiddle"]
 unique_name_in_owner = true
@@ -215,6 +216,7 @@ visible = false
 layout_mode = 2
 theme_type_variation = &"Banner"
 text = "Your turn"
+horizontal_alignment = 1
 
 [node name="Reveal" type="Control" parent="." instance=ExtResource("6_03edq")]
 unique_name_in_owner = true
