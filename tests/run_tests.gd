@@ -186,3 +186,77 @@ func test_hard_rival_plays_fair() -> void:
 				differences += 1
 			m.apply(action)
 	expect(differences, 0, "hidden cards never change its mind")
+
+
+func test_gauntlet_run() -> void:
+	var run := Gauntlet.create(Cards.starters.mossfire, 3)
+	var rivals := run.rivals.duplicate()
+	rivals.sort()
+	var starters := Cards.starters.keys()
+	starters.sort()
+	expect(rivals, starters, "every starter deck is faced once")
+	var levels := []
+	for i in Gauntlet.LENGTH:
+		expect(run.stage(), Gauntlet.Stage.FIGHT, "match %d is ready" % (i + 1))
+		levels.append(run.level())
+		run.report(true, i)
+		if i < Gauntlet.LENGTH - 1:
+			expect(run.stage(), Gauntlet.Stage.REWARD, "a reward after match %d" % (i + 1))
+			run.keep_deck()
+	expect(levels, [Rival.Level.RELAXED, Rival.Level.RELAXED, Rival.Level.SHARP, Rival.Level.SHARP, Rival.Level.HARD], "it gets harder")
+	expect(run.stage(), Gauntlet.Stage.WON, "five wins finish the run")
+
+
+func test_gauntlet_retry() -> void:
+	var run := Gauntlet.create(Cards.starters.mossfire, 3)
+	var first := run.rival_deck()
+	run.report(false, 1)
+	expect([run.stage(), run.rival_deck(), run.retries], [Gauntlet.Stage.FIGHT, first, 0], "the first loss replays the match")
+	run.report(false, 1)
+	expect(run.stage(), Gauntlet.Stage.LOST, "the second ends the run")
+
+
+func test_gauntlet_rewards() -> void:
+	var bad_offers := 0
+	var bad_decks := 0
+	for i in 60:
+		var starter: DeckData = Cards.starters.values()[i % 5]
+		var before := starter.cards.duplicate()
+		var run := Gauntlet.create(starter, i)
+		for win in Gauntlet.LENGTH - 1:
+			run.report(true, i * 10 + win)
+			var offer := run.offer.duplicate()
+			for id in offer:
+				var from := Cards.find(id).evolves_from
+				if offer.count(id) > 1 or run.cards.get(id, 0) >= DeckData.MAX_COPIES or (from and not run.cards.has(from)):
+					bad_offers += 1
+			if offer.size() != Gauntlet.OFFERED:
+				bad_offers += 1
+			for old: String in run.cards.keys():
+				if run.can_swap(offer[win % 3], old):
+					expect(run.swap(offer[win % 3], old), true, "an allowed swap works")
+					break
+			if run.deck().problems() or run.stage() != Gauntlet.Stage.FIGHT:
+				bad_decks += 1
+		if starter.cards != before:
+			bad_decks += 1
+	expect(bad_offers, 0, "only useful cards are offered")
+	expect(bad_decks, 0, "swaps keep the deck legal and leave the original alone")
+	var run := Gauntlet.create(Cards.starters.mossfire, 1)
+	run.report(true, 1)
+	expect(run.swap("not a card", "grittle"), false, "a card that wasn't offered is refused")
+	run.cards = {"grittle": 1, "sootle": 1}
+	expect(run.can_swap("stokejaw", "grittle"), false, "the last earlier form can't make way for its evolution")
+
+
+func test_gauntlet_saving() -> void:
+	var run := Gauntlet.create(Cards.starters.seacliff, 5)
+	run.report(false, 1)
+	run.report(true, 2)
+	var again := Gauntlet.from_save(str_to_var(var_to_str(run.to_save())))
+	expect(again.to_save(), run.to_save(), "a run survives saving")
+	expect(again.stage(), Gauntlet.Stage.REWARD, "with its reward still to choose")
+	expect(Gauntlet.from_save({}), null, "no saved run")
+	var broken := run.to_save()
+	broken.cards = {"gone": 30}
+	expect(Gauntlet.from_save(broken), null, "a run with missing cards is dropped")

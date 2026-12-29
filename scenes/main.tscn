@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_ya4ey"]
 [ext_resource type="PackedScene" path="res://scenes/arena.tscn" id="2_eb6dy"]
@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scripts/ui/deck_builder.gd" id="9_0ld40"]
 [ext_resource type="PackedScene" path="res://scenes/rules.tscn" id="10_gqmmt"]
 [ext_resource type="Script" path="res://scripts/ui/rules.gd" id="11_yc10j"]
+[ext_resource type="PackedScene" path="res://scenes/gauntlet.tscn" id="12_gaunt"]
 
 [node name="Main" type="Node"]
 script = ExtResource("1_ya4ey")
@@ -130,6 +131,11 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("11_yc10j")
+
+[node name="Gauntlet" type="Control" parent="Interface/Screens" instance=ExtResource("12_gaunt")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
 
 [node name="SoundPanel" type="PanelContainer" parent="Interface/Screens"]
 unique_name_in_owner = true

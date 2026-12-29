@@ -45,7 +45,9 @@ Tests are plain `test_*` methods in `tests/run_tests.gd`, found by name and run 
 
 **Screens:** `scenes/main.tscn` holds all screens and the 3D arena at once; `main.gd` toggles visibility rather than changing scene. Scripts find nodes by unique name (`%Name`). Styling comes from type variations in `themes/main_theme.tres`, set with `theme_type_variation`.
 
-**Saved data** (settings, custom decks, learned tips) is in `user://kithwild.cfg` through the `Save` autoload.
+**Gauntlet:** `scripts/rules/gauntlet.gd` holds a run (deck copy, rivals, wins, card offer) without nodes; its `stage()` says what happens next. `main.gd` owns the current run and saves it after every change. A match belongs to the run only while `Battle.run` is set, and `Battle.finished_match` reports the result as soon as it is decided.
+
+**Saved data** (settings, custom decks, learned tips, the gauntlet run) is in `user://kithwild.cfg` through the `Save` autoload.
 
 ## Extending
 

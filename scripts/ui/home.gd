@@ -2,14 +2,22 @@ extends Control
 ## Pick a deck, a rival and start.
 
 signal start_requested(decks: Array[DeckData], level: Rival.Level)
+signal gauntlet_requested(deck: DeckData)
+signal gauntlet_abandoned
 
 const DECK_BUTTON := preload("res://scenes/ui/deck_button.tscn")
 
+## The gauntlet being played, or null.
+var run: Gauntlet
+
 var _chosen := ""
+var _sure := false
 
 
 func _ready() -> void:
 	%Start.pressed.connect(_start)
+	%StartGauntlet.pressed.connect(func() -> void: gauntlet_requested.emit(_find_deck(_chosen)))
+	%Abandon.pressed.connect(_abandon)
 	%Tips.toggled.connect(Tips.set_enabled)
 	refresh()
 
@@ -44,13 +52,45 @@ func refresh() -> void:
 				%RivalDeck.select(%RivalDeck.item_count - 1)
 	if not known:
 		_chosen = "mossfire"
+	_show_gauntlet()
+
+
+func _show_gauntlet() -> void:
+	_sure = false
+	%Abandon.text = "Abandon run"
+	%Abandon.visible = run != null
+	var won: int = Save.setting("gauntlets_won", 0)
+	var record := "   Gauntlets won: %d" % won if won else ""
+	if run == null:
+		%StartGauntlet.text = "Start gauntlet"
+		%GauntletAbout.text = "Take the deck chosen above against all five starter decks, and improve it as you go." + record
+	elif run.stage() in [Gauntlet.Stage.WON, Gauntlet.Stage.LOST]:
+		%StartGauntlet.text = "See how it went"
+		%GauntletAbout.text = "Your run with %s is over." % run.deck_name + record
+		%Abandon.hide()
+	else:
+		%StartGauntlet.text = "Continue gauntlet"
+		%GauntletAbout.text = "Playing %s: match %d of %d." % [run.deck_name, run.wins + 1, Gauntlet.LENGTH] + record
+
+
+## Asks for a second press, because a run can't be brought back.
+func _abandon() -> void:
+	if _sure:
+		gauntlet_abandoned.emit()
+		return
+	_sure = true
+	%Abandon.text = "Really abandon it?"
+
+
+## A legal deck by id, or any at all if there's none with that id.
+func _find_deck(id: String) -> DeckData:
+	var legal := Save.all_decks().filter(func(d: DeckData) -> bool: return d.problems().is_empty())
+	for deck: DeckData in legal:
+		if deck.id == id:
+			return deck
+	return legal.pick_random()
 
 
 func _start() -> void:
-	var legal := Save.all_decks().filter(func(d: DeckData) -> bool: return d.problems().is_empty())
-	var find := func(id: String) -> DeckData:
-		for deck: DeckData in legal:
-			if deck.id == id:
-				return deck
-		return legal.pick_random()
-	start_requested.emit([find.call(_chosen), find.call(%RivalDeck.get_selected_metadata())] as Array[DeckData], %Skill.selected as Rival.Level)
+	var decks: Array[DeckData] = [_find_deck(_chosen), _find_deck(%RivalDeck.get_selected_metadata())]
+	start_requested.emit(decks, %Skill.selected as Rival.Level)

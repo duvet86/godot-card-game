@@ -3,7 +3,9 @@ extends Control
 ## The battle screen: turns clicks and drags into actions, runs the rival's turns,
 ## and keeps the arena and panels up to date.
 
-signal finished_match
+## Sent as soon as the match is decided, before the result is shown.
+signal finished_match(won: bool)
+signal gauntlet_continued
 signal change_decks
 
 const YOU := 0
@@ -14,6 +16,13 @@ const UNDOABLE := ["play", "evolve", "shift", "set", "guard"]
 
 var arena: Arena
 var state: MatchState
+## The gauntlet this match belongs to, or null.
+var run: Gauntlet:
+	set(value):
+		run = value
+		if is_node_ready():
+			%Again.text = "Continue" if run else "Play again"
+			%ChangeDecks.visible = run == null
 
 var _decks: Array[DeckData] = []
 var _level := Rival.Level.RELAXED
@@ -42,7 +51,11 @@ func _ready() -> void:
 	%EndTurn.pressed.connect(func() -> void: act({type = "end"}))
 	%Undo.pressed.connect(_take_back)
 	%UseCard.pressed.connect(func() -> void: act(_free_action(_selected)))
-	%Again.pressed.connect(func() -> void: start(_decks, _level))
+	%Again.pressed.connect(func() -> void:
+		if run:
+			gauntlet_continued.emit()
+		else:
+			start(_decks, _level))
 	%ChangeDecks.pressed.connect(func() -> void: change_decks.emit())
 	%RivalTimer.timeout.connect(_rival_move)
 	resized.connect(_place_zones.call_deferred)
@@ -107,6 +120,7 @@ func _perform(action: Dictionary) -> void:
 		Sound.play(action.type)
 	if state.winner != -1:
 		Sound.finish(state.winner == YOU)
+		finished_match.emit(state.winner == YOU)
 	elif action.type == "end" and state.active == YOU:
 		Sound.play("turn", 0.1)
 	elif action.type == "end":
@@ -472,4 +486,3 @@ func _show_result() -> void:
 	%ResultText.text = "The match lasted %d turns." % state.turn
 	%Result.show()
 	%Again.grab_focus()
-	finished_match.emit()

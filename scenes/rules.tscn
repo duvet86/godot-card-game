@@ -60,5 +60,8 @@ Shield: soaks up that much damage before health.
 Splash: also hits creatures in neighbouring lanes.
 
 [b]Decks[/b]
-{size} cards, up to {copies} copies of each, with at least {firsts} first-form creatures. If your deck runs out, each draw costs 1 more health than the last."
+{size} cards, up to {copies} copies of each, with at least {firsts} first-form creatures. If your deck runs out, each draw costs 1 more health than the last.
+
+[b]Gauntlet[/b]
+Beat all five starter decks in a row, with rivals that get harder. After each win you may swap a card in your deck for one of three on offer. You can lose once and replay that match. A second loss ends the run."
 fit_content = true

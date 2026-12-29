@@ -133,3 +133,36 @@ size_flags_vertical = 8
 theme_type_variation = &"Primary"
 theme_override_font_sizes/font_size = 19
 text = "Start battle"
+
+[node name="Gauntlet" type="HBoxContainer" parent="Scroll/Margin/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Words" type="VBoxContainer" parent="Scroll/Margin/Rows/Gauntlet"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="L" type="Label" parent="Scroll/Margin/Rows/Gauntlet/Words"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "Gauntlet"
+
+[node name="GauntletAbout" type="Label" parent="Scroll/Margin/Rows/Gauntlet/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Soft"
+text = "Beat all five starter decks in a row"
+autowrap_mode = 2
+
+[node name="Abandon" type="Button" parent="Scroll/Margin/Rows/Gauntlet"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 8
+text = "Abandon run"
+
+[node name="StartGauntlet" type="Button" parent="Scroll/Margin/Rows/Gauntlet"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(200, 48)
+size_flags_vertical = 8
+text = "Start gauntlet"
