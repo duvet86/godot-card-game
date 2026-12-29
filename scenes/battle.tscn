@@ -260,6 +260,122 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "The match lasted 20 turns."
 
+[node name="Totals" type="GridContainer" parent="Result/Middle/Box/Rows"]
+layout_mode = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 4
+columns = 3
+
+[node name="Corner" type="Label" parent="Result/Middle/Box/Rows/Totals"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = ""
+
+[node name="YouWord" type="Label" parent="Result/Middle/Box/Rows/Totals"]
+layout_mode = 2
+custom_minimum_size = Vector2(80, 0)
+theme_type_variation = &"Soft"
+horizontal_alignment = 2
+text = "You"
+
+[node name="RivalWord" type="Label" parent="Result/Middle/Box/Rows/Totals"]
+layout_mode = 2
+custom_minimum_size = Vector2(80, 0)
+theme_type_variation = &"Soft"
+horizontal_alignment = 2
+text = "Rival"
+
+[node name="DamageWord" type="Label" parent="Result/Middle/Box/Rows/Totals"]
+layout_mode = 2
+text = "Damage"
+
+[node name="YourDamage" type="Label" parent="Result/Middle/Box/Rows/Totals"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 2
+text = "0"
+
+[node name="RivalDamage" type="Label" parent="Result/Middle/Box/Rows/Totals"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 2
+text = "0"
+
+[node name="KnockoutsWord" type="Label" parent="Result/Middle/Box/Rows/Totals"]
+layout_mode = 2
+text = "Knockouts"
+
+[node name="YourKnockouts" type="Label" parent="Result/Middle/Box/Rows/Totals"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 2
+text = "0"
+
+[node name="RivalKnockouts" type="Label" parent="Result/Middle/Box/Rows/Totals"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 2
+text = "0"
+
+[node name="TrapsWord" type="Label" parent="Result/Middle/Box/Rows/Totals"]
+layout_mode = 2
+text = "Traps sprung"
+
+[node name="YourTraps" type="Label" parent="Result/Middle/Box/Rows/Totals"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 2
+text = "0"
+
+[node name="RivalTraps" type="Label" parent="Result/Middle/Box/Rows/Totals"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 2
+text = "0"
+
+[node name="Best" type="HBoxContainer" parent="Result/Middle/Box/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="BestPicture" type="TextureRect" parent="Result/Middle/Box/Rows/Best"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 68)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Words" type="VBoxContainer" parent="Result/Middle/Box/Rows/Best"]
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="BestName" type="Label" parent="Result/Middle/Box/Rows/Best/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "Best creature"
+
+[node name="BestText" type="Label" parent="Result/Middle/Box/Rows/Best/Words"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0 damage"
+
+[node name="Turning" type="VBoxContainer" parent="Result/Middle/Box/Rows"]
+layout_mode = 2
+
+[node name="TurningTitle" type="Label" parent="Result/Middle/Box/Rows/Turning"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+text = "Turning point"
+
+[node name="TurningText" type="Label" parent="Result/Middle/Box/Rows/Turning"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(460, 0)
+autowrap_mode = 2
+text = "What happened"
+
 [node name="Buttons" type="HBoxContainer" parent="Result/Middle/Box/Rows"]
 layout_mode = 2
 theme_override_constants/separation = 10

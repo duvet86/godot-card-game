@@ -26,6 +26,7 @@ var run: Gauntlet:
 
 var _decks: Array[DeckData] = []
 var _level := Rival.Level.RELAXED
+var _summary: MatchSummary
 var _selected := -1
 ## Lane of the creature you are choosing a new lane for, or -1.
 var _moving := -1
@@ -80,6 +81,7 @@ func start(decks: Array[DeckData], level: Rival.Level, random_seed := randi(), f
 	_decks = decks
 	_level = level
 	state = MatchState.create(decks, random_seed, first)
+	_summary = MatchSummary.new()
 	_selected = -1
 	_moving = -1
 	_notice = ""
@@ -115,11 +117,15 @@ func act(action: Dictionary) -> void:
 
 
 func _perform(action: Dictionary) -> void:
+	var said := state.history.size()
 	state.apply(action)
+	_summary.note(state, said)
 	if action.type in ["play", "set", "guard", "shift"]:
 		Sound.play(action.type)
 	if state.winner != -1:
 		Sound.finish(state.winner == YOU)
+		# A gauntlet deck changes as it goes, so it has no id and nothing is recorded for it.
+		Save.add_result(_decks[YOU].id, _level, state.winner == YOU)
 		finished_match.emit(state.winner == YOU)
 	elif action.type == "end" and state.active == YOU:
 		Sound.play("turn", 0.1)
@@ -484,5 +490,25 @@ func _show_result() -> void:
 		return
 	%ResultTitle.text = "You won!" if state.winner == YOU else "Your rival won"
 	%ResultText.text = "The match lasted %d turns." % state.turn
+	_show_summary()
 	%Result.show()
 	%Again.grab_focus()
+
+
+func _show_summary() -> void:
+	for side in 2:
+		var column := "Your" if side == YOU else "Rival"
+		get_node("%" + column + "Damage").text = str(_summary.damage[side])
+		get_node("%" + column + "Knockouts").text = str(_summary.knockouts[side])
+		get_node("%" + column + "Traps").text = str(_summary.traps[side])
+	var best := _summary.best(YOU)
+	%Best.visible = not best.is_empty()
+	if best:
+		var card := Cards.find(best.card)
+		%BestPicture.texture = card.picture
+		%BestName.text = "Best creature: %s" % card.name
+		%BestText.text = "%d damage, %d knockout%s" % [best.damage, best.knockouts, "" if best.knockouts == 1 else "s"]
+	var turning := _summary.turning
+	%TurningTitle.text = "Turning point, turn %d" % turning.turn
+	%TurningText.text = "%s\n%s took the lead for good, %d health to %d." % [turning.text,
+			"You" if turning.side == YOU else "Your rival", turning.health[turning.side], turning.health[1 - turning.side]]

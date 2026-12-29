@@ -188,6 +188,81 @@ func test_hard_rival_plays_fair() -> void:
 	expect(differences, 0, "hidden cards never change its mind")
 
 
+## Does some actions while keeping a summary of them.
+func summarise(m: MatchState, actions: Array) -> MatchSummary:
+	var summary := MatchSummary.new()
+	for action: Dictionary in actions:
+		var said := m.history.size()
+		m.events.clear()
+		m.apply(action)
+		summary.note(m, said)
+	return summary
+
+
+func test_summary_counts_damage() -> void:
+	var m := board([creature("forgemaw", {uid = 100})],
+			[creature("fernarch", {uid = 101, damage = 9}), creature("stumplet", {uid = 102, shield = 1})])
+	var hit := MatchState.attack_damage(m.players[0].lanes[0], 1, m.players[1].lanes[0])
+	var s := summarise(m, [{type = "attack", lane = 0, move = 1}])
+	expect(s.damage, [hit + 1, 0], "damage and splash count, what a shield stops doesn't")
+	expect(s.knockouts, [1, 0], "knockouts count for the attacker's side")
+	expect(s.best(0), {card = "forgemaw", damage = hit + 1, knockouts = 1}, "the attacker gets the credit")
+	expect(s.best(1), {}, "nobody is best without doing damage")
+	s = summarise(board([creature("sootle", {uid = 100})]), [{type = "attack", lane = 0, move = 1}])
+	expect(s.damage, [2, 0], "damage straight to health counts")
+
+
+func test_summary_credits_burn() -> void:
+	var m := board([creature("grittle", {uid = 100})], [creature("monolode", {uid = 101})])
+	var hit := MatchState.attack_damage(m.players[0].lanes[0], 1, m.players[1].lanes[0])
+	var burn := m.players[0].lanes[0].card.moves[1].burn
+	var s := summarise(m, [{type = "attack", lane = 0, move = 1}, {type = "end"}, {type = "end"}])
+	expect(burn > 0, true, "Grittle's second move burns")
+	expect(s.best(0).get("damage"), hit + burn, "burn counts for the creature that started it")
+
+
+func test_summary_traps_and_evolving() -> void:
+	var m := board([creature("grittle", {uid = 100})], [creature("monolode", {uid = 101})], ["stokejaw"])
+	m.players[1].traps[0] = "spikepit"
+	var s := summarise(m, [{type = "attack", lane = 0, move = 0}, {type = "evolve", hand = 0, lane = 0}])
+	expect(s.traps, [0, 1], "a sprung trap counts for whoever set it")
+	expect(s.damage[1], 3, "so does its damage")
+	expect(s.best(1), {}, "but no creature gets the credit")
+	expect(s.best(0).get("card"), "stokejaw", "a creature keeps its total when it evolves")
+
+
+func test_summary_turning_point() -> void:
+	var m := board([creature("sootle", {uid = 100})], [])
+	m.players[0].health = 5
+	m.players[1].health = 6
+	var s := summarise(m, [{type = "attack", lane = 0, move = 1}, {type = "end"}])
+	expect(s.turning.side, 0, "whoever goes ahead on health has turned the match")
+	expect(s.turning.turn, 1, "on the turn it happened")
+	expect(s.turning.health, [5, 4], "with the health at the time")
+	expect("Sootle" in s.turning.text, true, "and what did it")
+	m = board([creature("sootle", {uid = 100})], [])
+	m.players[1].health = 1
+	s = summarise(m, [{type = "attack", lane = 0, move = 1}])
+	expect("won the match" in s.turning.text, false, "the text leaves out the result")
+
+
+## Whole matches: the summary has to agree with the match itself.
+func test_summary_of_whole_matches() -> void:
+	for i in 6:
+		var m := MatchState.create([Cards.starters.mossfire, Cards.starters.embergust], i)
+		var s := MatchSummary.new()
+		while m.winner == -1 and m.turn < 200:
+			var said := m.history.size()
+			m.apply(Rival.choose(m, Rival.Level.SHARP))
+			s.note(m, said)
+			m.events.clear()
+		expect(s.turning.side, m.winner, "match %d: the winner took the lead for good" % i)
+		var fallen := m.history.filter(func(h: Dictionary) -> bool: return "was knocked out" in h.text).size()
+		expect(s.knockouts[0] + s.knockouts[1], fallen, "match %d: every knockout is counted" % i)
+		for side in 2:
+			expect(s.best(side).get("damage", 0) <= s.damage[side], true, "match %d: no creature beats its side's total" % i)
+
+
 func test_deck_final_forms() -> void:
 	expect(Cards.starters.mossfire.final_forms(), ["eldergrove", "thistlemaw", "forgemaw", "kilnmoth"],
 			"the last form of each line, without charms and traps")

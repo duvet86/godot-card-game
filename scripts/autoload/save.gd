@@ -1,5 +1,5 @@
 extends Node
-## Settings, the player's own decks and which tips they have finished with.
+## Settings, the player's own decks, how each deck has done and which tips they have finished with.
 
 const PATH := "user://kithwild.cfg"
 
@@ -39,7 +39,26 @@ func store_deck(deck: DeckData) -> void:
 func delete_deck(id: String) -> void:
 	decks.erase(id)
 	_file.erase_section_key("decks", id)
+	if _file.has_section_key("records", id):
+		_file.erase_section_key("records", id)
 	_file.save(PATH)
+
+
+## Counts a finished match for a deck, unless the deck is no longer there.
+func add_result(id: String, level: Rival.Level, won: bool) -> void:
+	if not (Cards.starters.has(id) or decks.has(id)):
+		return
+	var results := record(id)
+	var at_level: Array = results.get_or_add(level, [0, 0])
+	at_level[0] += int(won)
+	at_level[1] += 1
+	_file.set_value("records", id, results)
+	_file.save(PATH)
+
+
+## How a deck has done against each rival level: Rival.Level to [won, played].
+func record(id: String) -> Dictionary:
+	return _file.get_value("records", id, {}).duplicate(true)
 
 
 ## Starter decks followed by the player's own.

@@ -25,3 +25,25 @@ func show_deck(deck: DeckData, legal: bool) -> void:
 		style.bg_color = CardData.ELEMENT_COLORS[element]
 		chip.add_theme_stylebox_override("normal", style)
 		%Elements.add_child(chip)
+	_show_record(Save.record(deck.id))
+
+
+## "Won 7 of 10" at the end of the bottom row, with each rival level in the tooltip.
+func _show_record(record: Dictionary) -> void:
+	if record.is_empty():
+		return
+	var won := 0
+	var played := 0
+	var lines: PackedStringArray = []
+	for level: Rival.Level in Rival.Level.values():
+		if record.has(level):
+			won += record[level][0]
+			played += record[level][1]
+			lines.append("Against %s: won %d of %d" % [Rival.LEVEL_NAMES[level], record[level][0], record[level][1]])
+	var label := Label.new()
+	label.text = "Won %d of %d" % [won, played]
+	label.theme_type_variation = &"Soft"
+	label.size_flags_horizontal = SIZE_EXPAND_FILL
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	%Elements.add_child(label)
+	tooltip_text = "\n".join(lines)

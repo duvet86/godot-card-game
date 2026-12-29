@@ -9,7 +9,6 @@ signal fight_requested
 signal closed
 
 const CARD_VIEW := preload("res://scenes/ui/card_view.tscn")
-const LEVEL_NAMES := ["Relaxed", "Sharp", "Hard"]
 
 var _run: Gauntlet
 var _added := ""
@@ -34,7 +33,7 @@ func show_run(run: Gauntlet) -> void:
 	match stage:
 		Gauntlet.Stage.FIGHT:
 			%Title.text = "Match %d of %d" % [number, Gauntlet.LENGTH]
-			%About.text = "Next up: %s, playing %s." % [run.rival_deck().name, LEVEL_NAMES[run.level()]]
+			%About.text = "Next up: %s, playing %s." % [run.rival_deck().name, Rival.LEVEL_NAMES[run.level()]]
 		Gauntlet.Stage.REWARD:
 			%Title.text = "Match %d won!" % run.wins
 			%About.text = "Choose a card for your deck, then the card it replaces."
@@ -62,7 +61,7 @@ func _show_rivals() -> void:
 	_empty(%Rivals)
 	for i in Gauntlet.LENGTH:
 		var label := Label.new()
-		label.text = "%s\n%s" % [Cards.starters[_run.rivals[i]].name, "Beaten" if i < _run.wins else LEVEL_NAMES[Gauntlet.LEVELS[i]]]
+		label.text = "%s\n%s" % [Cards.starters[_run.rivals[i]].name, "Beaten" if i < _run.wins else Rival.LEVEL_NAMES[Gauntlet.LEVELS[i]]]
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.custom_minimum_size.x = 140
 		var next := i == _run.wins and _run.stage() != Gauntlet.Stage.LOST
@@ -80,7 +79,7 @@ func _show_creatures() -> void:
 		return
 	var rival := _run.rival_deck()
 	# Beside the cards on offer there's less room, so say whose creatures these are.
-	%CreaturesTitle.text = "Next rival: %s, playing %s" % [rival.name, LEVEL_NAMES[_run.level()]]
+	%CreaturesTitle.text = "Next rival: %s, playing %s" % [rival.name, Rival.LEVEL_NAMES[_run.level()]]
 	%CreaturesTitle.visible = stage == Gauntlet.Stage.REWARD
 	%Showcase.custom_minimum_size.y = 170 if stage == Gauntlet.Stage.REWARD else 400
 	var line: Array[String] = []

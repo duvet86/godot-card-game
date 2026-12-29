@@ -231,7 +231,7 @@ func _use_charm(card: CardData, lane: int) -> void:
 		CardData.Effect.ROOT:
 			on.rooted = true
 		CardData.Effect.ZAP:
-			_hurt(1 - active, lane, 3)
+			_hurt(1 - active, lane, 3, "charm")
 		CardData.Effect.DRAW:
 			_draw(active, 2)
 		CardData.Effect.FETCH:
@@ -252,19 +252,19 @@ func _attack(lane: int, move_index: int) -> void:
 	var amount := attack_damage(attacker, move_index, target)
 	me.spark -= move.cost
 	attacker.attacked_turn = turn
-	events.append({type = "attack", side = side, lane = lane, element = attacker.card.element, move = move_index})
+	events.append({type = "attack", side = side, lane = lane, uid = attacker.uid, card = attacker.card.id, element = attacker.card.element, move = move_index})
 	if _spring_trap(lane):
 		return
 
 	if target:
 		_say("%s: %s used %s on %s for %d." % [me.name, attacker.card.name, move.name, target.card.name, amount])
-		target.burn = maxi(target.burn, move.burn)
+		_burn(target, move.burn, attacker.uid)
 		if move.root:
 			target.rooted = true
 		_hurt(other, lane, amount)
 	else:
 		_say("%s: %s used %s for %d, straight to health." % [me.name, attacker.card.name, move.name, amount])
-		_lose_health(other, amount)
+		_lose_health(other, amount, true)
 	if move.splash:
 		for near: int in [lane - 1, lane + 1]:
 			if near >= 0 and near < LANES:
@@ -289,7 +289,7 @@ func _spring_trap(lane: int) -> bool:
 	_say("%s: %s caught %s!" % [defender.name, card.name, attacker.card.name])
 	match card.effect:
 		CardData.Effect.BURN:
-			attacker.burn = maxi(attacker.burn, 3)
+			_burn(attacker, 3, 0)
 		CardData.Effect.TRIP:
 			# Roots clear at the end of the owner's turn, so this one is held over to the next.
 			attacker.rooted = true
@@ -298,12 +298,20 @@ func _spring_trap(lane: int) -> bool:
 		CardData.Effect.STOP:
 			return true
 		CardData.Effect.SPIKES:
-			_hurt(active, lane, 3)
+			_hurt(active, lane, 3, "trap")
 			return players[active].lanes[lane] == null or winner != -1
 	return false
 
 
-func _hurt(side: int, lane: int, amount: int) -> void:
+## Sets a creature alight, unless it's already burning as much. `by` is the attacker's uid, or 0.
+func _burn(on: Kith, amount: int, by: int) -> void:
+	if amount > on.burn:
+		on.burn = amount
+		events.append({type = "burn", uid = on.uid, by = by})
+
+
+## `cause` is "attack", "burn", "trap" or "charm".
+func _hurt(side: int, lane: int, amount: int, cause := "attack") -> void:
 	var p := players[side]
 	var k := p.lanes[lane]
 	if k == null or amount <= 0:
@@ -311,12 +319,12 @@ func _hurt(side: int, lane: int, amount: int) -> void:
 	var blocked := mini(k.shield, amount)
 	k.shield -= blocked
 	k.damage += amount - blocked
-	events.append({type = "hit", side = side, lane = lane, amount = amount - blocked, blocked = blocked})
+	events.append({type = "hit", side = side, lane = lane, uid = k.uid, cause = cause, amount = amount - blocked, blocked = blocked})
 	if k.health_left() > 0:
 		return
 	p.lanes[lane] = null
 	p.discard.append_array(k.forms)
-	events.append({type = "ko", side = side, lane = lane})
+	events.append({type = "ko", side = side, lane = lane, uid = k.uid, cause = cause})
 	if k.guarding:
 		_say("%s: %s was knocked out while guarding." % [p.name, k.card.name])
 	else:
@@ -324,10 +332,11 @@ func _hurt(side: int, lane: int, amount: int) -> void:
 		_lose_health(side, k.card.form)
 
 
-func _lose_health(side: int, amount: int) -> void:
+## `direct` when an attack got through an empty lane.
+func _lose_health(side: int, amount: int, direct := false) -> void:
 	var p := players[side]
 	p.health = maxi(0, p.health - amount)
-	events.append({type = "health", side = side, amount = amount})
+	events.append({type = "health", side = side, amount = amount, direct = direct})
 	if p.health == 0 and winner == -1:
 		winner = 1 - side
 		_say("%s won the match." % players[winner].name)
@@ -373,7 +382,7 @@ func _end_turn() -> void:
 		if k.burn > 0:
 			var amount := k.burn
 			k.burn -= 1
-			_hurt(active, lane, amount)
+			_hurt(active, lane, amount, "burn")
 	if winner == -1:
 		active = 1 - active
 		_start_turn()

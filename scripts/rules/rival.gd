@@ -7,6 +7,8 @@ extends RefCounted
 ## In the order of the menu on the home screen.
 enum Level { RELAXED, SHARP, HARD }
 
+const LEVEL_NAMES: Array[String] = ["Relaxed", "Sharp", "Hard"]
+
 ## How many sequences Hard keeps at each step, and how many actions ahead it looks.
 const PLANS_KEPT := 5
 const PLAN_LENGTH := 6

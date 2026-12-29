@@ -31,7 +31,9 @@ Tests are plain `test_*` methods in `tests/run_tests.gd`, found by name and run 
 
 **Flow of one action** (`scripts/ui/battle.gd`): a click or drop in a `Zone` emits an action → `Battle.act()` → `_perform()` → `state.apply()` → `refresh()`. `refresh()` redraws everything from the state. The rival goes through the same `_perform()`, started by `RivalTimer`.
 
-**Events drive effects.** `apply()` appends to `MatchState.events` (attack, hit, ko, health, trap, charm, evolve). `Battle._show_events()`, `Sound.play_events()` and `Arena.sync()` read them, then `refresh()` clears them. The state is already final by the time animations play; `Arena.IMPACT` delays effects to line up with the hit. `Arena.sync()` compares the board with its existing 3D creatures by `Kith.uid` and never changes the match.
+**Events drive effects.** `apply()` appends to `MatchState.events` (attack, hit, ko, health, burn, trap, charm, evolve). `Battle._show_events()`, `Sound.play_events()` and `Arena.sync()` read them, then `refresh()` clears them. The state is already final by the time animations play; `Arena.IMPACT` delays effects to line up with the hit. `Arena.sync()` compares the board with its existing 3D creatures by `Kith.uid` and never changes the match.
+
+**Match summary:** `scripts/rules/match_summary.gd` adds up the result screen's totals from the events after each action. Keep such totals there and not on `MatchState`, which the Hard rival copies many times per turn. `Battle` passes every finished match to `Save.add_result()`, which ignores gauntlet matches because a run's deck has no id.
 
 **Copies matter.** Undo and the rival both rely on `copy()`. A new field on `MatchState`, `PlayerState` or `Kith` must be added to its `copy()`, and `MatchState` fields to `restore()` as well.
 
@@ -47,7 +49,7 @@ Tests are plain `test_*` methods in `tests/run_tests.gd`, found by name and run 
 
 **Gauntlet:** `scripts/rules/gauntlet.gd` holds a run (deck copy, rivals, wins, card offer) without nodes; its `stage()` says what happens next. `main.gd` owns the current run and saves it after every change. A match belongs to the run only while `Battle.run` is set, and `Battle.finished_match` reports the result as soon as it is decided.
 
-**Saved data** (settings, custom decks, learned tips, the gauntlet run) is in `user://kithwild.cfg` through the `Save` autoload.
+**Saved data** (settings, custom decks, deck records, learned tips, the gauntlet run) is in `user://kithwild.cfg` through the `Save` autoload.
 
 ## Extending
 
