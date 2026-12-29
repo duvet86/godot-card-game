@@ -23,10 +23,11 @@ var run: Gauntlet:
 		if is_node_ready():
 			%Again.text = "Continue" if run else "Play again"
 			%ChangeDecks.visible = run == null
+			_save()
 
 var _decks: Array[DeckData] = []
 var _level := Rival.Level.RELAXED
-var _summary: MatchSummary
+var _log: MatchLog
 var _selected := -1
 ## Lane of the creature you are choosing a new lane for, or -1.
 var _moving := -1
@@ -78,10 +79,27 @@ func in_progress() -> bool:
 
 
 func start(decks: Array[DeckData], level: Rival.Level, random_seed := randi(), first := randi() % 2) -> void:
-	_decks = decks
-	_level = level
-	state = MatchState.create(decks, random_seed, first)
-	_summary = MatchSummary.new()
+	_open(MatchLog.create(decks, level, random_seed, first))
+	_save()
+
+
+## Picks up the match that was being played when the game was closed. Returns false if there
+## isn't one. `current` is the gauntlet it may have been part of.
+func resume(current: Gauntlet) -> bool:
+	var saved: Dictionary = Save.setting("match", {})
+	var log := MatchLog.from_save(saved)
+	if log == null or log.state.winner != -1:
+		return false
+	_open(log)
+	run = current if saved.get("gauntlet", false) else null
+	return true
+
+
+func _open(log: MatchLog) -> void:
+	_log = log
+	_decks = log.decks
+	_level = log.level
+	state = log.state
 	_selected = -1
 	_moving = -1
 	_notice = ""
@@ -93,6 +111,17 @@ func start(decks: Array[DeckData], level: Rival.Level, random_seed := randi(), f
 	%Reveal.hide()
 	refresh()
 	_queue_rival()
+
+
+## Kept after every action, so closing the game never loses a match.
+func _save() -> void:
+	if state == null:
+		return
+	var saved := {}
+	if in_progress():
+		saved = _log.to_save()
+		saved.gauntlet = run != null
+	Save.set_setting("match", saved)
 
 
 ## Called when the player leaves or comes back to this screen part-way through a match.
@@ -117,9 +146,8 @@ func act(action: Dictionary) -> void:
 
 
 func _perform(action: Dictionary) -> void:
-	var said := state.history.size()
-	state.apply(action)
-	_summary.note(state, said)
+	_log.perform(action)
+	_save()
 	if action.type in ["play", "set", "guard", "shift"]:
 		Sound.play(action.type)
 	if state.winner != -1:
@@ -146,7 +174,8 @@ func _rival_move() -> void:
 
 
 func _take_back() -> void:
-	state.restore(_undo)
+	_log.take_back(_undo)
+	_save()
 	_undo = null
 	_select(-1)
 
@@ -498,17 +527,17 @@ func _show_result() -> void:
 func _show_summary() -> void:
 	for side in 2:
 		var column := "Your" if side == YOU else "Rival"
-		get_node("%" + column + "Damage").text = str(_summary.damage[side])
-		get_node("%" + column + "Knockouts").text = str(_summary.knockouts[side])
-		get_node("%" + column + "Traps").text = str(_summary.traps[side])
-	var best := _summary.best(YOU)
+		get_node("%" + column + "Damage").text = str(_log.summary.damage[side])
+		get_node("%" + column + "Knockouts").text = str(_log.summary.knockouts[side])
+		get_node("%" + column + "Traps").text = str(_log.summary.traps[side])
+	var best := _log.summary.best(YOU)
 	%Best.visible = not best.is_empty()
 	if best:
 		var card := Cards.find(best.card)
 		%BestPicture.texture = card.picture
 		%BestName.text = "Best creature: %s" % card.name
 		%BestText.text = "%d damage, %d knockout%s" % [best.damage, best.knockouts, "" if best.knockouts == 1 else "s"]
-	var turning := _summary.turning
+	var turning := _log.summary.turning
 	%TurningTitle.text = "Turning point, turn %d" % turning.turn
 	%TurningText.text = "%s\n%s took the lead for good, %d health to %d." % [turning.text,
 			"You" if turning.side == YOU else "Your rival", turning.health[turning.side], turning.health[1 - turning.side]]

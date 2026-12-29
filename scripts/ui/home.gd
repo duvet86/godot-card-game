@@ -2,6 +2,7 @@ extends Control
 ## Pick a deck, a rival and start.
 
 signal start_requested(decks: Array[DeckData], level: Rival.Level)
+signal battle_continued
 signal gauntlet_requested(deck: DeckData)
 signal gauntlet_abandoned
 
@@ -10,12 +11,18 @@ const DECK_BUTTON := preload("res://scenes/ui/deck_button.tscn")
 ## The gauntlet being played, or null.
 var run: Gauntlet
 
+## Whether a match is waiting to be continued, and whether it's part of the gauntlet.
+var unfinished := false
+var unfinished_gauntlet := false
+
 var _chosen := ""
 var _sure := false
+var _sure_to_replace := false
 
 
 func _ready() -> void:
 	%Start.pressed.connect(_start)
+	%Continue.pressed.connect(func() -> void: battle_continued.emit())
 	%StartGauntlet.pressed.connect(func() -> void: gauntlet_requested.emit(_find_deck(_chosen)))
 	%Abandon.pressed.connect(_abandon)
 	%Tips.toggled.connect(Tips.set_enabled)
@@ -52,6 +59,11 @@ func refresh() -> void:
 				%RivalDeck.select(%RivalDeck.item_count - 1)
 	if not known:
 		_chosen = "mossfire"
+	_sure_to_replace = false
+	%Start.text = "Start battle"
+	# A gauntlet match has its own button to continue it.
+	%Continue.visible = unfinished and not unfinished_gauntlet
+	%Start.theme_type_variation = &"" if %Continue.visible else &"Primary"
 	_show_gauntlet()
 
 
@@ -91,6 +103,11 @@ func _find_deck(id: String) -> DeckData:
 	return legal.pick_random()
 
 
+## Asks for a second press if there's an unfinished match, because only one is kept.
 func _start() -> void:
+	if unfinished and not _sure_to_replace:
+		_sure_to_replace = true
+		%Start.text = "Replace old match?"
+		return
 	var decks: Array[DeckData] = [_find_deck(_chosen), _find_deck(%RivalDeck.get_selected_metadata())]
 	start_requested.emit(decks, %Skill.selected as Rival.Level)

@@ -263,6 +263,83 @@ func test_summary_of_whole_matches() -> void:
 			expect(s.best(side).get("damage", 0) <= s.damage[side], true, "match %d: no creature beats its side's total" % i)
 
 
+## Plays some of a match, saves it as the settings file would, and loads it again.
+func test_match_resumes_anywhere() -> void:
+	for i in 4:
+		var log := MatchLog.create([Cards.starters.mossfire, Cards.starters.embergust], Rival.Level.SHARP, i, i % 2)
+		for step in 25 * (i + 1):
+			if log.state.winner == -1:
+				log.perform(Rival.choose(log.state, Rival.Level.SHARP))
+		if log.state.winner != -1:
+			continue
+		var back := MatchLog.from_save(str_to_var(var_to_str(log.to_save())))
+		expect(back != null, true, "match %d loads" % i)
+		if back == null:
+			continue
+		expect(back.state.fingerprint(), log.state.fingerprint(), "match %d has the same board" % i)
+		expect(back.state.history, log.state.history, "match %d has the same log" % i)
+		expect(back.summary.damage, log.summary.damage, "match %d has the same summary" % i)
+		expect(back.state.events.size(), 0, "match %d doesn't replay its effects" % i)
+		expect([back.level, back.decks[0].id], [log.level, "mossfire"], "match %d has the same rival and deck" % i)
+		for each: MatchLog in [log, back]:
+			while each.state.winner == -1 and each.state.turn < 200:
+				each.perform(Rival.choose(each.state, Rival.Level.SHARP))
+		expect(back.state.fingerprint(), log.state.fingerprint(), "match %d ends the same way" % i)
+
+
+func test_match_resumes_after_undo() -> void:
+	var log := MatchLog.create([Cards.starters.mossfire, Cards.starters.seacliff], Rival.Level.RELAXED, 5, 0)
+	var start := log.state.fingerprint()
+	var plays := log.state.legal_actions().filter(func(a: Dictionary) -> bool: return a.type == "play")
+	var before := log.state.copy()
+	log.perform(plays[0])
+	log.take_back(before)
+	expect(log.state.fingerprint(), start, "undo goes back")
+	log.perform(plays[-1])
+	var back := MatchLog.from_save(log.to_save())
+	expect(back.state.fingerprint(), log.state.fingerprint(), "the action taken back isn't replayed")
+
+
+func test_match_that_no_longer_fits_is_dropped() -> void:
+	expect(MatchLog.from_save({}), null, "nothing saved")
+	var log := MatchLog.create([Cards.starters.mossfire, Cards.starters.seacliff], Rival.Level.RELAXED, 5, 0)
+	log.perform({type = "end"})
+	var saved := log.to_save()
+	saved.fingerprint += 1
+	expect(MatchLog.from_save(saved), null, "a match that replays differently")
+	saved = log.to_save()
+	saved.actions = [{type = "attack", lane = 0, move = 0}]
+	expect(MatchLog.from_save(saved), null, "an action that isn't allowed any more")
+	saved = log.to_save()
+	saved.decks[0].cards[0][0] = "nosuchcard"
+	expect(MatchLog.from_save(saved), null, "a card that's gone")
+
+
+## Every field of a creature or player has to show up in the fingerprint.
+func test_fingerprint_covers_everything() -> void:
+	var m := board([creature("sootle")])
+	for thing: RefCounted in [m.players[0], m.players[0].lanes[0]]:
+		for property in thing.get_property_list():
+			if not property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE or property.name in ["uid", "name"]:
+				continue
+			var was: Variant = thing.get(property.name)
+			var changed: Variant = null
+			match typeof(was):
+				TYPE_INT: changed = was + 1
+				TYPE_BOOL: changed = not was
+				TYPE_ARRAY:
+					changed = was.duplicate()
+					if property.name == "lanes":
+						changed.reverse()
+					else:
+						changed.append("x")
+				TYPE_OBJECT: changed = Cards.find("grittle")
+			var before := m.fingerprint()
+			thing.set(property.name, changed)
+			expect(m.fingerprint() != before, true, "%s is in the fingerprint" % property.name)
+			thing.set(property.name, was)
+
+
 func test_deck_final_forms() -> void:
 	expect(Cards.starters.mossfire.final_forms(), ["eldergrove", "thistlemaw", "forgemaw", "kilnmoth"],
 			"the last form of each line, without charms and traps")

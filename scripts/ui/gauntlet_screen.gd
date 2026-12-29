@@ -70,6 +70,11 @@ func _show_rivals() -> void:
 		%Rivals.add_child(label)
 
 
+## Says so when starting the next match would put an end to an ordinary one.
+func warn_about_battle(unfinished: bool) -> void:
+	%Warning.visible = unfinished and _run.stage() in [Gauntlet.Stage.FIGHT, Gauntlet.Stage.REWARD]
+
+
 ## The next rival's fully evolved creatures, with the biggest in the middle.
 func _show_creatures() -> void:
 	var stage := _run.stage()

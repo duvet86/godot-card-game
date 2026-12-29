@@ -23,6 +23,8 @@ func _ready() -> void:
 		%BattleTab.show())
 	%Battle.change_decks.connect(show_screen.bind("home"))
 	_set_run(Gauntlet.from_save(Save.setting("gauntlet", {})))
+	%Battle.resume(_run)
+	%Home.battle_continued.connect(show_screen.bind("battle"))
 	%Home.gauntlet_requested.connect(_open_gauntlet)
 	%Home.gauntlet_abandoned.connect(_end_run)
 	%Battle.finished_match.connect(_gauntlet_match_over)
@@ -58,11 +60,14 @@ func show_screen(id: String) -> void:
 	if not fighting:
 		Sound.set_music("calm")
 	if id == "home":
+		%Home.unfinished = %Battle.in_progress()
+		%Home.unfinished_gauntlet = %Battle.run != null
 		%Home.refresh()
 	elif id == "decks":
 		%Decks.open_chosen()
 	elif id == "gauntlet":
 		%Gauntlet.show_run(_run)
+		%Gauntlet.warn_about_battle(%Battle.in_progress())
 
 
 # ---------- Gauntlet ----------

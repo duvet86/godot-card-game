@@ -68,6 +68,18 @@ func copy() -> MatchState:
 	return m
 
 
+## A number that differs if anything about the match does, apart from the wording of its history.
+## Tells whether a saved match still plays out the same way.
+func fingerprint() -> int:
+	var parts := [turn, active, winner, _rng]
+	for p in players:
+		parts.append([p.health, p.spark, p.spark_cap, p.fatigue, p.shifted, p.deck, p.hand, p.discard, p.traps])
+		for k in p.lanes:
+			parts.append([k.card.id, k.forms, k.damage, k.shield, k.burn, k.rooted, k.rooted_until, k.guarding,
+					k.played_turn, k.evolved_turn, k.attacked_turn] if k else [])
+	return str(parts).hash()
+
+
 ## Goes back to an earlier copy. Creature ids are never reused, so the board can't mix them up.
 func restore(earlier: MatchState) -> void:
 	turn = earlier.turn

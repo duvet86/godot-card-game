@@ -29,13 +29,15 @@ Tests are plain `test_*` methods in `tests/run_tests.gd`, found by name and run 
 
 **Rules are separate from presentation.** `scripts/rules` uses `RefCounted` objects and no nodes. `MatchState` owns the whole match, and the only way to advance it is `apply(action)`, where an action is a Dictionary such as `{type = "attack", lane = 0, move = 1}` (formats are listed at the top of `match_state.gd`). `apply()` rejects anything not exactly equal to an entry in `legal_actions()`, so a new action or restriction must go there too. The UI also uses `legal_actions()` to decide what to enable, highlight and suggest.
 
-**Flow of one action** (`scripts/ui/battle.gd`): a click or drop in a `Zone` emits an action → `Battle.act()` → `_perform()` → `state.apply()` → `refresh()`. `refresh()` redraws everything from the state. The rival goes through the same `_perform()`, started by `RivalTimer`.
+**Flow of one action** (`scripts/ui/battle.gd`): a click or drop in a `Zone` emits an action → `Battle.act()` → `_perform()` → `MatchLog.perform()` → `state.apply()` → `refresh()`. `refresh()` redraws everything from the state. The rival goes through the same `_perform()`, started by `RivalTimer`.
 
 **Events drive effects.** `apply()` appends to `MatchState.events` (attack, hit, ko, health, burn, trap, charm, evolve). `Battle._show_events()`, `Sound.play_events()` and `Arena.sync()` read them, then `refresh()` clears them. The state is already final by the time animations play; `Arena.IMPACT` delays effects to line up with the hit. `Arena.sync()` compares the board with its existing 3D creatures by `Kith.uid` and never changes the match.
 
+**Saved matches:** `scripts/rules/match_log.gd` wraps the match being played. Actions in a real match go through `MatchLog.perform()`, which records them. Only the decks, seed and actions are saved, and loading replays them, so the rules must stay deterministic. `MatchState.fingerprint()` checks that the replay gave the same board, and a saved match that no longer fits after a card or rules change is dropped.
+
 **Match summary:** `scripts/rules/match_summary.gd` adds up the result screen's totals from the events after each action. Keep such totals there and not on `MatchState`, which the Hard rival copies many times per turn. `Battle` passes every finished match to `Save.add_result()`, which ignores gauntlet matches because a run's deck has no id.
 
-**Copies matter.** Undo and the rival both rely on `copy()`. A new field on `MatchState`, `PlayerState` or `Kith` must be added to its `copy()`, and `MatchState` fields to `restore()` as well.
+**Copies matter.** Undo and the rival both rely on `copy()`. A new field on `MatchState`, `PlayerState` or `Kith` must be added to its `copy()` and to `MatchState.fingerprint()`, and `MatchState` fields to `restore()` as well.
 
 **The rival** (`rival.gd`) has three levels (`Rival.Level`, in the order of the home screen menu). Relaxed and Sharp look one action ahead: they apply each legal action to a copy and score the result with `_score()`. Hard (`_plan()`) searches sequences of actions for the rest of its turn, scores them with `_plan_value()`, and plans again after every action. A level only uses a new mechanic if its scoring shows a gain from it. All levels deliberately ignore the player's hand, deck and trap identities, and Hard also hides its own draws from itself; a test checks this. Another test compares Sharp's play with a recorded hash, which has to be updated after rebalancing cards.
 
@@ -49,7 +51,7 @@ Tests are plain `test_*` methods in `tests/run_tests.gd`, found by name and run 
 
 **Gauntlet:** `scripts/rules/gauntlet.gd` holds a run (deck copy, rivals, wins, card offer) without nodes; its `stage()` says what happens next. `main.gd` owns the current run and saves it after every change. A match belongs to the run only while `Battle.run` is set, and `Battle.finished_match` reports the result as soon as it is decided.
 
-**Saved data** (settings, custom decks, deck records, learned tips, the gauntlet run) is in `user://kithwild.cfg` through the `Save` autoload.
+**Saved data** (settings, custom decks, deck records, learned tips, the gauntlet run, the unfinished match) is in `user://kithwild.cfg` through the `Save` autoload.
 
 ## Extending
 
