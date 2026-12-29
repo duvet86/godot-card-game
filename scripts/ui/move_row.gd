@@ -9,6 +9,7 @@ func show_move(move: MoveData, damage: int, strong := false, knockout := false, 
 	%Name.text = move.name
 	%Effects.text = move.summary()
 	%Effects.visible = %Effects.text != ""
+	tooltip_text = move.explanation("\n")
 	%Damage.text = str(damage)
 	%Damage.theme_type_variation = &"DamageStrong" if strong else &"Damage"
 	%Knockout.visible = knockout

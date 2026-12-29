@@ -140,6 +140,8 @@ func act(action: Dictionary) -> void:
 	_moving = -1
 	_notice = ""
 	Tips.learn(action.type)
+	if action.type == "attack":
+		Tips.learn_attack(state, action)
 	# Anything that deals damage or shows you new cards can't be taken back.
 	_undo = state.copy() if action.type in UNDOABLE else null
 	_perform(action)
@@ -349,7 +351,7 @@ func _your_actions() -> Array[Dictionary]:
 
 
 func _current_tip(actions: Array[Dictionary]) -> Dictionary:
-	return Tips.suggest(actions) if state.active == YOU and _selected == -1 and _moving == -1 and in_progress() else {}
+	return Tips.suggest(state, actions) if state.active == YOU and _selected == -1 and _moving == -1 and in_progress() else {}
 
 
 func refresh() -> void:

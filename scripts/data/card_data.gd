@@ -59,3 +59,17 @@ func element_name() -> String:
 
 func color() -> Color:
 	return Color("aebccb") if kind == Kind.TRAP else ELEMENT_COLORS[element]
+
+
+## What the effects on this card do, for its tooltip. Empty if there's nothing to explain.
+func explanation() -> String:
+	var parts: PackedStringArray = []
+	for move in moves:
+		if move.summary():
+			parts.append("%s\n%s" % [move.name, move.explanation("\n")])
+	if parts:
+		return "\n\n".join(parts)
+	for word: String in MoveData.TERMS:
+		if word in text:
+			parts.append(MoveData.TERMS[word])
+	return "\n".join(parts)

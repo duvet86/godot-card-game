@@ -103,10 +103,10 @@ func refresh(m: MatchState, actions: Array[Dictionary]) -> void:
 	if kith == null:
 		return
 
-	if kith.guarding: _tag("Guarding", &"TagBright")
-	if kith.shield: _tag("Shield %d" % kith.shield)
-	if kith.burn: _tag("Burn %d" % kith.burn, &"TagHot")
-	if kith.rooted: _tag("Rooted")
+	if kith.guarding: _tag("Guarding", &"TagBright", "Takes half damage, and costs no health if knocked out.")
+	if kith.shield: _tag("Shield %d" % kith.shield, &"Tag", MoveData.TERMS.Shield)
+	if kith.burn: _tag("Burn %d" % kith.burn, &"TagHot", MoveData.TERMS.Burn)
+	if kith.rooted: _tag("Rooted", &"Tag", MoveData.TERMS.Root)
 	if yours and your_turn:
 		if kith.played_turn == m.turn: _tag("Attacks next turn")
 		elif kith.attacked_turn == m.turn and not kith.guarding: _tag("Attacked")
@@ -116,6 +116,7 @@ func refresh(m: MatchState, actions: Array[Dictionary]) -> void:
 	paper.bg_color = kith.card.color()
 	%Panel.add_theme_stylebox_override("panel", paper)
 	%Name.text = kith.card.name
+	%Panel.tooltip_text = kith.card.explanation()
 	%HealthText.text = "%d/%d" % [kith.health_left(), kith.card.health]
 	%Health.max_value = kith.card.health
 	%Health.value = kith.health_left()
@@ -140,8 +141,11 @@ func _clear_tags() -> void:
 		child.queue_free()
 
 
-func _tag(text: String, variation := &"Tag") -> void:
+func _tag(text: String, variation := &"Tag", meaning := "") -> void:
 	var label := Label.new()
 	label.text = text
 	label.theme_type_variation = variation
+	if meaning:
+		label.tooltip_text = meaning
+		label.mouse_filter = MOUSE_FILTER_PASS
 	%Tags.add_child(label)

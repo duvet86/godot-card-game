@@ -2,6 +2,13 @@ class_name MoveData
 extends Resource
 ## One of a creature's two attacks.
 
+## What the words that also appear on charms, traps and creatures' tags mean.
+const TERMS := {
+	Burn = "Burn hurts at the end of its owner's turn, then fades by 1.",
+	Root = "A rooted creature can't attack or move on its next turn.",
+	Shield = "Shield soaks up damage before health does.",
+}
+
 @export var name := ""
 @export_range(0, 8) var cost := 0
 @export_range(0, 20) var damage := 1
@@ -44,13 +51,13 @@ func summary() -> String:
 	return ", ".join(parts)
 
 
-## Full sentences for the hint bar.
-func explanation() -> String:
+## Full sentences, for the hint bar and for tooltips.
+func explanation(between := " ") -> String:
 	var parts: PackedStringArray = []
-	if burn: parts.append("Burn hurts at the end of its owner's turn, then fades by 1.")
-	if root: parts.append("A rooted creature can't attack or move on its next turn.")
+	if burn: parts.append(TERMS.Burn)
+	if root: parts.append(TERMS.Root)
 	if splash: parts.append("Splash also hits creatures in the lanes beside it.")
-	if shield: parts.append("Shield soaks up damage before health does.")
+	if shield: parts.append(TERMS.Shield)
 	if heal: parts.append("Healing goes to the attacker.")
 	if draw: parts.append("You also draw a card.")
 	if stoke: parts.append("Stoke does %d more damage to a burning creature." % stoke)
@@ -58,4 +65,4 @@ func explanation() -> String:
 	if ram: parts.append("Ram adds the attacker's own Shield to the damage.")
 	if drift: parts.append("Drift lets you change lanes once more this turn.")
 	if ebb: parts.append("Ebb leaves the other side %d less spark next turn." % ebb)
-	return " ".join(parts)
+	return between.join(parts)

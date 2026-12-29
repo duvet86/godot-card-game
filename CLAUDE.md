@@ -58,7 +58,7 @@ Tests are plain `test_*` methods in `tests/run_tests.gd`, found by name and run 
 ## Extending
 
 - **Enums in `CardData` are stored as integers in the `.tres` files.** Add new `Effect`, `Element`, `Kind` or `Target` values at the end; inserting one in the middle silently changes existing cards.
-- **New move effect:** add a field to `MoveData` with its `summary()` and `explanation()`, apply it in `MatchState._attack()` (or `attack_damage()` if it changes damage), and list it in `scenes/rules.tscn`. Two effects have to fit on one line of a card, so keep the summary short.
+- **New move effect:** add a field to `MoveData` with its `summary()` and `explanation()`, apply it in `MatchState._attack()` (or `attack_damage()` if it changes damage), and list it in `scenes/rules.tscn`. `explanation()` also fills the tooltips. An effect that needs teaching gets a tip in `Tips.effect_tip()`. Two effects have to fit on one line of a card, so keep the summary short.
 - **New charm or trap effect:** add it to `Effect`, then handle it in `_use_charm` or `_spring_trap`. If a charm is only useful sometimes, add its condition to `_charm_works`.
 - **New card:** duplicate a file in `data/cards`. Tests require a model and picture on every card, and exactly two moves on every creature.
 - **Models:** `.glb` files stand on the ground facing +Z. Parts animate by name prefix (`wing_`, `jaw_`, `flame_`…), listed in `scripts/world/model_animator.gd`. The five newest creatures are built by Blender scripts in `tools/models`, from shapes in `kit.py`: `blender -b --factory-startup -P tools/models/ashmantle.py -- assets/models/ashmantle.glb`. Card pictures are 640x400 shots of the `Showcase` scene, turned by -0.4, with its sun at 0.5.

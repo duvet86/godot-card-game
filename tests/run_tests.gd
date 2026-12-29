@@ -416,6 +416,37 @@ func test_every_element_has_its_own_effect() -> void:
 	expect(found.size(), own.size(), "every element uses its effect")
 
 
+func test_cards_explain_their_effects() -> void:
+	for card: CardData in Cards.all.values():
+		var text := card.explanation()
+		for move in card.moves:
+			if move.summary():
+				expect(move.name in text and move.explanation("\n") in text, true, "%s explains %s" % [card.id, move.name])
+		for word: String in MoveData.TERMS:
+			if not card.is_creature() and word in card.text:
+				expect(MoveData.TERMS[word] in text, true, "%s explains %s" % [card.id, word])
+	expect(Cards.find("kettle").explanation(), "", "nothing to explain on a plain card")
+
+
+## The effect the player would be told about, or "".
+func effect_tip(m: MatchState, learned: Array = []) -> String:
+	return Tips.effect_tip(m, m.legal_actions(), learned).get("id", "")
+
+
+func test_effect_tips() -> void:
+	var foe := creature("tempestral")
+	expect(effect_tip(board([creature_with({stoke = 2})], [foe])), "", "no Stoke tip when nothing is burning")
+	expect(effect_tip(board([creature_with({stoke = 2})], [creature("tempestral", {burn = 1})])), "stoke", "Stoke tip for a burning target")
+	expect(effect_tip(board([creature_with({tend = 1})])), "", "no Tend tip when nobody is hurt")
+	expect(effect_tip(board([creature_with({tend = 1}), creature("burrlo", {damage = 1})])), "tend", "Tend tip when somebody is")
+	expect(effect_tip(board([creature_with({ram = true})])), "", "no Ram tip without Shield")
+	expect(effect_tip(board([creature_with({ram = true}, {shield = 1})])), "ram", "Ram tip with Shield")
+	expect(effect_tip(board([creature_with({drift = true})])), "drift", "Drift tip")
+	expect(effect_tip(board([creature_with({ebb = 1})])), "ebb", "Ebb tip")
+	expect(effect_tip(board([creature_with({ebb = 1})]), ["ebb"]), "", "each tip stops once learned")
+	expect(effect_tip(board([creature_with({ebb = 1}, {attacked_turn = 1})])), "", "no tip for an attack you can't make")
+
+
 func test_deck_final_forms() -> void:
 	expect(Cards.starters.mossfire.final_forms(), ["eldergrove", "briarmaw", "forgemaw", "ashmantle"],
 			"the last form of each line, without charms and traps")

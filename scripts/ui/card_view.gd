@@ -29,6 +29,7 @@ func show_card(new_card: CardData) -> void:
 		_: %Type.text = "From " + Cards.find(card.evolves_from).name if card.evolves_from else card.element_name()
 	%Text.text = card.text
 	%Text.visible = not card.is_creature()
+	tooltip_text = card.explanation()
 	for child in %Moves.get_children():
 		child.queue_free()
 	for move in card.moves:
