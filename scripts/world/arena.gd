@@ -26,13 +26,9 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	var t := Time.get_ticks_msec() / 1000.0
-	# The camera leans a little towards the mouse, and shakes when something lands.
-	var size := get_viewport().get_visible_rect().size
-	var lean := (get_viewport().get_mouse_position() / size - Vector2(0.5, 0.5)).clampf(-0.5, 0.5)
+	# The camera stays still, except for a shake when something lands.
 	_jolt = move_toward(_jolt, 0.0, delta * 3.0)
-	var shake := Vector3(sin(t * 91), cos(t * 77), 0) * _jolt * 0.09
-	var goal := _camera_home + Vector3(lean.x * 0.8, -lean.y * 0.5, 0)
-	camera.position = camera.position.lerp(goal, minf(1.0, delta * 3.0)) + shake
+	camera.position = _camera_home + Vector3(sin(t * 91), cos(t * 77), 0) * _jolt * 0.09
 	for target in _targets:
 		var material := _frame(target.x, target.y).material_override as StandardMaterial3D
 		material.emission_energy_multiplier = 0.8 + sin(t * 5) * 0.3
