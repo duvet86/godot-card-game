@@ -6,6 +6,12 @@ extends Node3D
 const IMPACT := 0.26
 const CREATURE := preload("res://scenes/creature.tscn")
 const EMPTY_PAD := Color("737a94")
+## Colour of each element effect, here and in the words that float up. Named after its event.
+const EFFECT_COLORS: Dictionary[String, Color] = {
+	stoke = Color("ff8a2a"), tend = Color("9be36a"), ram = Color("a6ecff"), drift = Color("d9d2ff"), ebb = Color("4fb4ff"),
+}
+## Seconds an attacker needs to get back to its place.
+const RETURN := 0.34
 
 ## Creatures on the board, by Kith.uid.
 var _creatures: Dictionary[int, Creature] = {}
@@ -69,6 +75,8 @@ func sync(m: MatchState) -> void:
 				_burst(_hearths[e.side].position + Vector3.UP * 0.6, Color("ff8a3c"), 14, wait)
 			"trap":
 				_burst(Vector3(pad(e.side, e.lane).global_position.x, 0.3, 0), Color("ffb347"), 22, wait * 0.6)
+			"stoke", "tend", "ram", "drift", "ebb":
+				_show_effect(e, wait)
 
 	var present := {}
 	for side in 2:
@@ -124,6 +132,76 @@ func _show_pad(side: int, lane: int, kith: Kith, trapped: bool) -> void:
 	(face.material_override as StandardMaterial3D).albedo_color = \
 			kith.card.color().darkened(0.4) if kith else EMPTY_PAD
 	pad(side, lane).get_node("Trap").visible = trapped
+
+
+func _show_effect(e: Dictionary, wait: float) -> void:
+	var color := EFFECT_COLORS[e.type]
+	# Ebb is felt by the player, not by a creature.
+	var at: Vector3 = _hearths[e.side].position if e.type == "ebb" else pad(e.side, e.lane).global_position
+	match e.type:
+		"stoke":
+			_rise(at, color, 60, 4.2, wait)
+			_rise(at, Color("ffd75a"), 30, 3.2, wait + 0.08)
+			for i in 2:
+				_ring(at + Vector3.UP * (0.25 + i * 0.7), color, 0.5, 1.9 - i * 0.4, wait + i * 0.1)
+		"tend":
+			_rise(at, color, 16, 1.3, wait + 0.15)
+			_ring(at + Vector3.UP * 0.25, color, 1.4, 0.7, wait + 0.15)
+		"ram":
+			# Upright, facing the way the attacker charged.
+			var front := pad(1 - e.side, e.lane).global_position.lerp(at, 0.3) + Vector3.UP * 1.0
+			_ring(front, color, 0.6, 1.8, wait, PI / 2)
+			_burst(front, color, 34, wait)
+		"drift":
+			for i in 3:
+				_ring(at + Vector3.UP * (0.4 + i * 0.6), color, 0.6, 1.35 - i * 0.2, wait + RETURN + i * 0.09, 0.22)
+		"ebb":
+			for i in 3:
+				_ring(at + Vector3.UP * 0.2, color, 0.4, 2.3, wait + i * 0.16)
+			_burst(at + Vector3.UP * 0.6, color, 18, wait)
+
+
+## Bits that drift upwards around a creature.
+func _rise(at: Vector3, color: Color, amount: int, speed: float, delay: float) -> void:
+	if delay > 0.0:
+		await get_tree().create_timer(delay).timeout
+	var bits: CPUParticles3D = %Burst.duplicate()
+	bits.position = at + Vector3.UP * 0.3
+	bits.color = color
+	bits.amount = amount
+	bits.lifetime = 0.9
+	bits.explosiveness = 0.6
+	bits.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	bits.emission_sphere_radius = 0.85
+	bits.spread = 12.0
+	bits.gravity = Vector3.UP
+	bits.initial_velocity_min = speed * 0.5
+	bits.initial_velocity_max = speed
+	add_child(bits)
+	bits.visible = true
+	bits.emitting = true
+	bits.finished.connect(bits.queue_free)
+
+
+## A glowing ring that changes size as it fades. `tilt` stands it up.
+func _ring(at: Vector3, color: Color, from: float, to: float, delay: float, tilt := 0.0) -> void:
+	if delay > 0.0:
+		await get_tree().create_timer(delay).timeout
+	var ring: MeshInstance3D = %Ring.duplicate()
+	var material: StandardMaterial3D = ring.material_override.duplicate()
+	material.albedo_color = Color(color, 0.9)
+	ring.material_override = material
+	add_child(ring)
+	ring.position = at
+	ring.rotation.x = tilt
+	ring.scale = Vector3.ONE * from
+	ring.visible = true
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(ring, "scale", Vector3.ONE * to, 0.6)
+	if tilt < 1.0: # an upright ring would turn its edge to the camera
+		tween.tween_property(ring, "rotation:y", 2.5, 0.6)
+	tween.tween_property(material, "albedo_color:a", 0.0, 0.6).set_ease(Tween.EASE_IN)
+	tween.chain().tween_callback(ring.queue_free)
 
 
 ## Bits that fly out when something lands, breaks or evolves.

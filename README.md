@@ -35,7 +35,7 @@ Newer versions of Godot may offer to update the project. That is fine; keep a co
 
 **Use your own models:** any `.glb` standing on the ground and facing +Z works. Name parts so they move by themselves: a part called `wing_left` flaps and one called `jaw_top` opens. The full list is at the top of `scripts/world/model_animator.gd`.
 
-**Swap a sound:** replace a file in `assets/sounds` or `assets/music`, keeping its name. `battle` and `battle_tense` should be the same length, because the game fades between them.
+**Swap a sound:** replace a file in `assets/sounds` or `assets/music`, keeping its name. The `effect_` sounds are made by `tools/sounds/make_effects.py`. `battle` and `battle_tense` should be the same length, because the game fades between them.
 
 **Add a charm or trap effect:** add it to `Effect` in `scripts/data/card_data.gd`, then handle it in `_use_charm` or `_spring_trap` in `match_state.gd`.
 

@@ -96,6 +96,7 @@ func play_events(events: Array[Dictionary], impact: float) -> void:
 	var hardest := 0
 	var blocked := false
 	var health := false
+	var tended := false
 	for e in events:
 		match e.type:
 			"attack":
@@ -109,6 +110,10 @@ func play_events(events: Array[Dictionary], impact: float) -> void:
 				hardest = maxi(hardest, e.amount)
 				blocked = blocked or e.blocked > 0
 			"health": health = true
+			"stoke", "ram", "ebb": play("effect_" + e.type, impact)
+			"drift": play("effect_drift", impact + Arena.RETURN)
+			"tend": tended = true
 	if hardest > 0: play("hit_heavy" if hardest >= 5 else "hit_light", impact)
 	if blocked: play("blocked", impact)
 	if health: play("health", impact)
+	if tended: play("effect_tend", impact + 0.15)

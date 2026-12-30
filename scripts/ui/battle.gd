@@ -510,20 +510,34 @@ func _show_events() -> void:
 				if Cards.find(e.card).form == 3 and not shown:
 					%Reveal.present(Cards.find(e.card), "%s final form" % ("Your" if e.side == YOU else "Rival's"))
 			"hit":
-				_float("-%d" % e.amount if e.amount else "Blocked", _zone(e.side, e.lane).get_global_rect().get_center(), impact)
+				_float("-%d" % e.amount if e.amount else "Blocked", _middle(e), impact)
 			"ebb":
 				var bar: Control = %YourBar if e.side == YOU else %RivalBar
-				_float("-%d spark next turn" % e.amount, bar.global_position + Vector2(330, 20 if e.side == YOU else 75), impact)
+				_float("-%d spark next turn" % e.amount, bar.global_position + Vector2(330, 20 if e.side == YOU else 75), impact, "ebb")
+			"stoke", "ram", "drift":
+				# Above the number for the damage, which is in the middle.
+				var delay := impact + (Arena.RETURN if e.type == "drift" else 0.0)
+				_float(e.type.capitalize() + "!", _middle(e) + Vector2(0, -38), delay, e.type)
+			"tend":
+				_float("+%d" % e.amount, _middle(e), impact + 0.15, "tend")
 			"health":
 				var bar: Control = %YourBar if e.side == YOU else %RivalBar
 				_float("-%d" % e.amount, bar.global_position + Vector2(190, 20), impact)
 
 
-## A number that rises and fades.
-func _float(text: String, at: Vector2, delay: float) -> void:
+## Where an event's creature stands on the screen.
+func _middle(e: Dictionary) -> Vector2:
+	return _zone(e.side, e.lane).get_global_rect().get_center()
+
+
+## A number or word that rises and fades. `effect` gives it the colour of an element effect.
+func _float(text: String, at: Vector2, delay: float, effect := "") -> void:
 	var label := Label.new()
 	label.text = text
 	label.theme_type_variation = &"Float"
+	if effect:
+		label.theme_type_variation = &"FloatEffect"
+		label.add_theme_color_override("font_color", Arena.EFFECT_COLORS[effect])
 	label.mouse_filter = MOUSE_FILTER_IGNORE
 	label.modulate.a = 0.0
 	%Floats.add_child(label)

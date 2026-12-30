@@ -389,6 +389,26 @@ func test_drift() -> void:
 	expect(m.legal_actions().has({type = "shift", lane = 1, to = 2}), true, "Drift allows another")
 
 
+## The element effects an attack from lane 0 reports, for the arena and sounds to show.
+func effects_shown(mine: Array, theirs: Array = [], trap := "") -> Array:
+	var m := board(mine, theirs)
+	m.players[1].traps[0] = trap
+	m.apply({type = "attack", lane = 0, move = 0})
+	return m.events.filter(func(e: Dictionary) -> bool: return Arena.EFFECT_COLORS.has(e.type))
+
+
+func test_effects_are_shown_when_they_matter() -> void:
+	var foe := func(burn: int) -> Array: return [creature("tempestral", {burn = burn})]
+	expect(effects_shown([creature_with({stoke = 2, burn = 1})], foe.call(0)), [], "Stoke on a creature that wasn't burning")
+	expect(effects_shown([creature_with({stoke = 2})], foe.call(1)), [{type = "stoke", side = 1, lane = 0}], "Stoke on a burning one")
+	expect(effects_shown([creature_with({ram = true, shield = 1})]), [], "Ram without Shield")
+	expect(effects_shown([creature_with({ram = true}, {shield = 2})]), [{type = "ram", side = 0, lane = 0}], "Ram with Shield")
+	expect(effects_shown([creature_with({tend = 2}), creature("fernarch"), creature("fernarch", {damage = 1})]),
+			[{type = "tend", side = 0, lane = 2, amount = 1}], "Tend only on the hurt, and what it really healed")
+	expect(effects_shown([creature_with({drift = true})]), [{type = "drift", side = 0, lane = 0}], "Drift")
+	expect(effects_shown([creature_with({ram = true, drift = true}, {shield = 2})], [], "slamgate"), [], "nothing if a trap stops the attack")
+
+
 func test_ebb() -> void:
 	var m := board([creature_with({ebb = 1}), creature_with({ebb = 1})])
 	m.apply({type = "attack", lane = 0, move = 0})

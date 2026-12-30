@@ -272,6 +272,11 @@ func _attack(lane: int, move_index: int) -> void:
 	if _spring_trap(lane):
 		return
 
+	# Element effects are only reported when they make a difference.
+	if move.ram and attacker.shield:
+		events.append({type = "ram", side = side, lane = lane})
+	if move.stoke and target and target.burn:
+		events.append({type = "stoke", side = other, lane = lane})
 	if target:
 		_say("%s: %s used %s on %s for %d." % [me.name, attacker.card.name, move.name, target.card.name, amount])
 		_burn(target, move.burn, attacker.uid)
@@ -288,11 +293,14 @@ func _attack(lane: int, move_index: int) -> void:
 	attacker.damage = maxi(0, attacker.damage - move.heal)
 	attacker.shield += move.shield
 	if move.tend:
-		for k in me.lanes:
-			if k:
+		for i in LANES:
+			var k := me.lanes[i]
+			if k and k.damage:
+				events.append({type = "tend", side = side, lane = i, amount = mini(k.damage, move.tend)})
 				k.damage = maxi(0, k.damage - move.tend)
 	if move.drift:
 		me.shifted = false
+		events.append({type = "drift", side = side, lane = lane})
 	if move.ebb > players[other].ebbed:
 		players[other].ebbed = move.ebb
 		events.append({type = "ebb", side = other, amount = move.ebb})
