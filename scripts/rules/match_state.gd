@@ -4,7 +4,7 @@ extends RefCounted
 ##
 ## An action is a Dictionary with a "type" and whichever of these it needs:
 ##   play / evolve / set  {hand, lane}      charm  {hand, lane} or {hand}
-##   infuse {hand, lane}: gives up a creature card to strengthen a creature's next attack
+##   infuse {hand, lane}: swaps a creature card for a new one and strengthens a creature's next attack
 ##   attack {lane, move}  guard {lane}      shift  {lane, to}      end {}
 ## Ask legal_actions() what is allowed, then pass one to apply().
 
@@ -213,6 +213,9 @@ func apply(action: Dictionary) -> bool:
 			k.boost = INFUSE_DAMAGE
 			_say("%s gave up %s to infuse %s." % [me.name, Cards.find(id).name, k.card.name])
 			events.append({type = "infuse", side = active, lane = action.lane})
+			# Never hurts a player whose deck has run out.
+			if me.deck:
+				_draw(active, 1)
 		"shift":
 			var k := me.lanes[action.lane]
 			me.lanes[action.lane] = me.lanes[action.to]

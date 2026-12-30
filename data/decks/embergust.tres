@@ -8,8 +8,7 @@ name = "Embergust"
 about = "Burns enemies and draws extra cards"
 cards = {
 "emberbrand": 1,
-"fangs": 1,
-"mirrorpool": 1,
+"broth": 2,
 "kindred": 2,
 "spikepit": 1,
 "kettle": 1,

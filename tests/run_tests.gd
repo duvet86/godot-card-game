@@ -97,13 +97,18 @@ func test_infuse() -> void:
 	var m := board([creature("grittle"), creature("tempestral")], [creature("tempestral")], ["forgemaw", "burrlo", "broth"])
 	var infuse := {type = "infuse", hand = 0, lane = 0}
 	expect(m.legal_actions().has({type = "infuse", hand = 2, lane = 0}), false, "only creature cards can be given up")
+	m.players[0].deck = ["ward", "kettle"]
 	m.apply(infuse)
-	expect([m.players[0].spark, m.players[0].hand, m.players[0].discard], [7, ["burrlo", "broth"], ["forgemaw"]], "costs a card and 1 spark")
+	expect([m.players[0].spark, m.players[0].hand, m.players[0].discard], [7, ["burrlo", "broth", "kettle"], ["forgemaw"]], "swaps a card for a new one, for 1 spark")
 	expect(m.legal_actions().any(func(a: Dictionary) -> bool: return a.type == "infuse"), false, "once a turn")
 	m.apply({type = "attack", lane = 0, move = 0})
 	expect([m.players[1].lanes[0].damage, m.players[0].lanes[0].boost], [3, 0], "adds 2 to one attack")
 	for i in 2: m.apply({type = "end"})
-	expect(m.legal_actions().has(infuse), true, "and again next turn")
+	expect(m.legal_actions().any(func(a: Dictionary) -> bool: return a.type == "infuse"), true, "and again next turn")
+	m = board([creature("grittle")], [], ["forgemaw"])
+	m.players[0].deck = []
+	m.apply(infuse)
+	expect([m.players[0].hand.size(), m.players[0].fatigue], [0, 0], "an empty deck costs no health")
 	m = board([creature("grittle", {boost = 2})], [], ["forgemaw"])
 	expect(m.legal_actions().has(infuse), false, "it doesn't add up")
 	m = board([creature("grittle")], [], ["forgemaw"])
@@ -218,7 +223,7 @@ func test_sharp_rival_is_unchanged() -> void:
 	var taken := []
 	for i in 10:
 		taken.append_array(check_match(i, Rival.Level.SHARP))
-	expect(str(taken).hash(), 2070064483, "Sharp plays as it always has")
+	expect(str(taken).hash(), 3586953727, "Sharp plays as it always has")
 
 
 ## Lets the Hard rival play until its turn is over.

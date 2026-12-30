@@ -49,7 +49,7 @@ Tests are plain `test_*` methods in `tests/run_tests.gd`, found by name and run 
 
 **Element effects:** each element has one move effect that only its creatures use: Stoke (Cinder), Tend (Bloom), Ram (Stone), Drift (Gale) and Ebb (Tide), on `MoveData`. Each element has three creature lines; the starter decks use only the first two, and the third is for decks the player builds. The starter decks were balanced by having the rival play all of them against each other at Sharp and Hard, so measure again after changing cards.
 
-**Infuse** (`{type = "infuse"}`) lets a player give up any creature card, once a turn, to add damage to a creature's next attack (`Kith.boost`). It exists because late hands fill up with evolutions that have nothing to evolve from. `Rival._worth_trying()` only offers the rival its least useful card, which keeps Hard fast.
+**Infuse** (`{type = "infuse"}`) lets a player give up any creature card, once a turn, to add damage to a creature's next attack (`Kith.boost`) and draw a card. The draw keeps hands from running empty, and it's why infusing can't be undone. It exists because late hands fill up with evolutions that have nothing to evolve from. `Rival._worth_trying()` only offers the rival its least useful card, which keeps Hard fast.
 
 **Randomness in the rules** must go through `MatchState._random()` so that matches can be replayed from their seed.
 

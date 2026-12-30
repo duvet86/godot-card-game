@@ -30,3 +30,21 @@ Share of matches won against the other starter decks, on shuffles not used for t
 | Seacliff | 46 | 52 |
 
 Embergust was already weak with Hard, because it does badly against the two Stone decks.
+
+## Later change: infusing draws a card
+
+Players who infused every turn ran out of cards: one drawn, two or more used. Infusing now also draws a card, unless the deck is empty, and can't be undone.
+
+Considered instead: only letting cards with no other use infuse (hands were just as empty), and drawing two cards when starting a turn with two or fewer (helped less).
+
+Three starter decks changed to suit: Embergust has two Warm Broths instead of Sharp Fangs and Mirror Pool, High Pass has a Dropped Kettle instead of Spark Leech, and Seacliff has a Snare instead of one Paper Ward.
+
+Matches won, in % (600 a deck at Sharp, 104 at Hard, so Hard is within about 10 points either way):
+
+| Deck | Sharp | Hard |
+|---|---|---|
+| Deeproot | 45 | 57 |
+| Embergust | 55 | 46 |
+| High Pass | 49 | 49 |
+| Mossfire | 46 | 51 |
+| Seacliff | 55 | 47 |

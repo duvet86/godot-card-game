@@ -67,6 +67,12 @@ static func effect_tip(state: MatchState, actions: Array[Dictionary], learned: A
 	return {}
 
 
+## What infusing does, as the end of a sentence.
+static func infusing() -> String:
+	return "for %d spark, its next attack does %d more damage and you swap this card for a new one. You can't undo it." % [
+			MatchState.INFUSE_COST, MatchState.INFUSE_DAMAGE]
+
+
 ## Whether giving this card up is the only thing it can be used for.
 static func only_infuses(hand: int, actions: Array[Dictionary]) -> bool:
 	var uses := actions.filter(func(a: Dictionary) -> bool: return a.get("hand", -1) == hand)
@@ -137,7 +143,8 @@ static func suggest(state: MatchState, actions: Array[Dictionary]) -> Dictionary
 	if can.call("set") and "play" in learned:
 		return {id = "set", text = "Slate-blue cards are traps. Drag one into a lane to set it face down. It springs when your rival attacks there."}
 	if can.call("infuse") and "attack" in learned and actions.any(func(a: Dictionary) -> bool: return a.type == "infuse" and only_infuses(a.hand, actions)):
-		return {id = "infuse", text = "A card marked Infuse has no other use now. Drag it onto a creature: for 1 spark, its next attack does %d more damage." % MatchState.INFUSE_DAMAGE}
+		return {id = "infuse", text = "A card marked Infuse has no other use now. Drag it onto a creature to swap it for a new card. For %d spark, that creature's next attack does %d more damage." % [
+				MatchState.INFUSE_COST, MatchState.INFUSE_DAMAGE]}
 	if can.call("guard") and "attack" in learned:
 		return {id = "guard", text = "A creature in danger? Press Guard under its attacks. It gives up its attack and takes half damage until your next turn."}
 	if can.call("shift") and "attack" in learned:
@@ -164,8 +171,7 @@ static func about_card(state: MatchState, hand: int) -> String:
 	if uses.is_empty():
 		return reason
 	if only_infuses(hand, actions):
-		return "%s Or infuse a creature with it: for %d spark, its next attack does %d more damage." % [
-				reason, MatchState.INFUSE_COST, MatchState.INFUSE_DAMAGE]
+		return "%s Or infuse a creature with it: %s" % [reason, infusing()]
 	if card.kind == CardData.Kind.TRAP:
 		return "Drag it into one of your lanes. It springs when your rival attacks there."
 	if card.kind == CardData.Kind.CHARM:

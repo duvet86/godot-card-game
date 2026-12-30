@@ -18,7 +18,7 @@ const SPEEDS := {Slow = 2.2, Normal = 1.3, Fast = 0.65}
 const READING := 1.0
 ## Seconds the mouse rests on a card before its details appear.
 const HOVER := 0.25
-const UNDOABLE := ["play", "evolve", "shift", "set", "guard", "infuse"]
+const UNDOABLE := ["play", "evolve", "shift", "set", "guard"]
 
 var arena: Arena
 var state: MatchState
@@ -316,8 +316,7 @@ func _hint(actions: Array[Dictionary], tip: Dictionary) -> String:
 	if not actions.any(func(a: Dictionary) -> bool: return a.get("hand", -1) == _selected):
 		return Tips.blocked_by(state, card)[1]
 	if Tips.only_infuses(_selected, actions):
-		return "%s Or infuse a glowing creature for %d spark: you give up this card, and its next attack does %d more damage." % [
-				Tips.blocked_by(state, card)[1], MatchState.INFUSE_COST, MatchState.INFUSE_DAMAGE]
+		return "%s Or infuse a glowing creature: %s" % [Tips.blocked_by(state, card)[1], Tips.infusing()]
 	match card.kind:
 		CardData.Kind.TRAP:
 			return "Choose a lane to hide %s in. When your rival attacks there: %s" % [card.name, card.text]
@@ -325,7 +324,7 @@ func _hint(actions: Array[Dictionary], tip: Dictionary) -> String:
 			return "%s: %s%s" % [card.name, card.text, "" if card.target == CardData.Target.NONE else " Choose a glowing lane."]
 	var where := "Choose the glowing %s to evolve." % Cards.find(card.evolves_from).name if card.evolves_from else "Choose a glowing lane."
 	if actions.any(func(a: Dictionary) -> bool: return a.type == "infuse" and a.hand == _selected):
-		where += " On another creature, it's given up to infuse it."
+		where += " On another creature, it infuses it, and you draw a new card."
 	return "%s %s" % [where, card.moves[1].explanation()]
 
 

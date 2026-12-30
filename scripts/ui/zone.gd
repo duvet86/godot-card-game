@@ -83,7 +83,7 @@ func show_target(action: Dictionary, preview := false) -> void:
 	%Target.mouse_filter = MOUSE_FILTER_IGNORE if preview else MOUSE_FILTER_STOP
 	%Target.visible = not action.is_empty()
 	if %Target.visible:
-		%TargetLabel.text = {play = "Place here", set = "Set trap", evolve = "Evolve", charm = "Use here", infuse = "Infuse: +%d damage" % MatchState.INFUSE_DAMAGE,
+		%TargetLabel.text = {play = "Place here", set = "Set trap", evolve = "Evolve", charm = "Use here", infuse = "Infuse: +%d damage, draw 1" % MatchState.INFUSE_DAMAGE,
 				shift = "Swap with %s" % _kith.card.name if _kith else "Move here"}[action.type]
 
 

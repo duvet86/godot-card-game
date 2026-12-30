@@ -191,8 +191,9 @@ static func _plan(m: MatchState) -> Dictionary:
 				if next.value > best_value:
 					best_value = next.value
 					best = next.first
-				# It can't plan with cards it hasn't seen, so a draw ends the plan.
-				if after.winner != -1 or drew > 0:
+				# It can't plan with cards it hasn't seen, so a draw ends the plan. Infusing doesn't,
+				# because the point of it is the attack that follows.
+				if after.winner != -1 or (drew > 0 and action.type != "infuse"):
 					continue
 				# The same actions in another order usually lead to the same place.
 				var place := _describe(after, side)
