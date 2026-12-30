@@ -38,6 +38,12 @@ window/stretch/aspect="expand"
 
 theme/custom="res://themes/main_theme.tres"
 
+[importer_defaults]
+
+scene={
+"import_script/path": "res://scripts/import/share_materials.gd"
+}
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"

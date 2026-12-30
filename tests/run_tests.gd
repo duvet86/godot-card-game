@@ -467,6 +467,33 @@ func test_effect_tips() -> void:
 	expect(effect_tip(board([creature_with({ebb = 1}, {attacked_turn = 1})])), "", "no tip for an attack you can't make")
 
 
+## A browser takes about two seconds to prepare each kind of material on a first visit.
+func test_materials_share_two_kinds() -> void:
+	var paths: Array[String] = ["res://scenes/arena.tscn", "res://scenes/creature.tscn", "res://scenes/showcase.tscn"]
+	for folder in ["res://assets/models", "res://assets/props"]:
+		for file in ResourceLoader.list_directory(folder):
+			if file.ends_with(".glb"):
+				paths.append(folder.path_join(file))
+	for path in paths:
+		var scene: Node = load(path).instantiate()
+		for node: GeometryInstance3D in scene.find_children("*", "GeometryInstance3D", true, false):
+			var materials: Array[Material] = []
+			if node.material_override:
+				materials.append(node.material_override)
+			elif node.get("mesh"):
+				for i in node.mesh.get_surface_count():
+					materials.append(node.mesh.surface_get_material(i))
+			for material in materials:
+				var m := material as StandardMaterial3D
+				var shared := m != null and m.emission_enabled and m.cull_mode == BaseMaterial3D.CULL_DISABLED \
+						and m.shading_mode == BaseMaterial3D.SHADING_MODE_PER_PIXEL and not m.vertex_color_use_as_albedo \
+						and m.transparency in [BaseMaterial3D.TRANSPARENCY_DISABLED, BaseMaterial3D.TRANSPARENCY_ALPHA]
+				if not shared:
+					expect(false, true, "%s: %s uses one of the shared kinds of material" % [path, node.name])
+		scene.free()
+	expect(paths.size() > 40, true, "models were checked")
+
+
 func test_deck_final_forms() -> void:
 	expect(Cards.starters.mossfire.final_forms(), ["eldergrove", "briarmaw", "forgemaw", "ashmantle"],
 			"the last form of each line, without charms and traps")

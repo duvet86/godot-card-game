@@ -6,8 +6,10 @@
 
 [sub_resource type="StandardMaterial3D" id="ring"]
 transparency = 1
-shading_mode = 0
 cull_mode = 2
+albedo_color = Color(0, 0, 0, 1)
+metallic_specular = 0.0
+emission_enabled = true
 
 [sub_resource type="TorusMesh" id="ring_mesh"]
 inner_radius = 0.9
@@ -31,6 +33,8 @@ fog_depth_end = 34.0
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dpxgc"]
 albedo_color = Color(0.203922, 0.313726, 0.360784, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_oexds"]
 top_radius = 30.0
@@ -42,6 +46,8 @@ rings = 1
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_naajo"]
 albedo_color = Color(0.337255, 0.372549, 0.501961, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_41jku"]
 top_radius = 1.0
@@ -54,6 +60,7 @@ albedo_color = Color(0.560784, 0.705882, 1, 1)
 roughness = 0.85
 emission_enabled = true
 emission = Color(0.560784, 0.705882, 1, 1)
+cull_mode = 2
 
 [sub_resource type="TorusMesh" id="TorusMesh_ajq0i"]
 inner_radius = 0.988
@@ -63,6 +70,8 @@ ring_segments = 10
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8vbsj"]
 albedo_color = Color(0.356863, 0.231373, 0.164706, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_xsx6r"]
 top_radius = 0.13
@@ -74,6 +83,8 @@ rings = 1
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ixwup"]
 albedo_color = Color(0.152941, 0.352941, 0.298039, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_a43o1"]
 top_radius = 0.0
@@ -85,6 +96,8 @@ rings = 1
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ow1aj"]
 albedo_color = Color(0.184314, 0.415686, 0.333333, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_6joey"]
 top_radius = 0.0
@@ -1027,6 +1040,8 @@ rings = 1
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f5hpc"]
 albedo_color = Color(0.545098, 0.584314, 0.54902, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="SphereMesh" id="SphereMesh_4y1ae"]
 radius = 0.179803
@@ -1037,6 +1052,8 @@ rings = 8
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m1kl4"]
 albedo_color = Color(0.937255, 0.890196, 0.815686, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_5s22c"]
 top_radius = 0.03
@@ -1048,6 +1065,8 @@ rings = 1
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xx2f6"]
 albedo_color = Color(0.933333, 0.603922, 0.415686, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="SphereMesh" id="SphereMesh_oeuox"]
 radius = 0.09
@@ -1251,6 +1270,7 @@ roughness = 0.85
 emission_enabled = true
 emission = Color(1, 0.811765, 0.290196, 1)
 emission_energy_multiplier = 0.0
+cull_mode = 2
 
 [sub_resource type="BoxMesh" id="BoxMesh_ql61c"]
 size = Vector3(1.86, 0.12, 2.3)
@@ -1258,6 +1278,8 @@ size = Vector3(1.86, 0.12, 2.3)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y2ao2"]
 albedo_color = Color(0.45098, 0.478431, 0.580392, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="BoxMesh" id="BoxMesh_2xcot"]
 size = Vector3(1.66, 0.04, 2.1)
@@ -1265,6 +1287,8 @@ size = Vector3(1.66, 0.04, 2.1)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mwqpf"]
 albedo_color = Color(0.945098, 0.839216, 0.572549, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="BoxMesh" id="BoxMesh_bu87a"]
 size = Vector3(1.02, 0.05, 0.62)
@@ -1272,6 +1296,8 @@ size = Vector3(1.02, 0.05, 0.62)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_q4y4e"]
 albedo_color = Color(0.14902, 0.192157, 0.247059, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="BoxMesh" id="BoxMesh_8p0n6"]
 size = Vector3(0.94, 0.02, 0.54)
@@ -1282,6 +1308,7 @@ roughness = 0.85
 emission_enabled = true
 emission = Color(1, 0.701961, 0.278431, 1)
 emission_energy_multiplier = 0.9
+cull_mode = 2
 
 [sub_resource type="SphereMesh" id="SphereMesh_wjgrc"]
 radius = 0.13
@@ -1295,6 +1322,7 @@ roughness = 0.85
 emission_enabled = true
 emission = Color(1, 0.811765, 0.290196, 1)
 emission_energy_multiplier = 0.0
+cull_mode = 2
 
 [sub_resource type="BoxMesh" id="BoxMesh_n7ac5"]
 size = Vector3(1.86, 0.12, 2.3)
@@ -1302,6 +1330,8 @@ size = Vector3(1.86, 0.12, 2.3)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fi1vk"]
 albedo_color = Color(0.45098, 0.478431, 0.580392, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="BoxMesh" id="BoxMesh_w1h48"]
 size = Vector3(1.66, 0.04, 2.1)
@@ -1309,6 +1339,8 @@ size = Vector3(1.66, 0.04, 2.1)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ltv6f"]
 albedo_color = Color(0.945098, 0.839216, 0.572549, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="BoxMesh" id="BoxMesh_en1fj"]
 size = Vector3(1.02, 0.05, 0.62)
@@ -1316,6 +1348,8 @@ size = Vector3(1.02, 0.05, 0.62)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2ombf"]
 albedo_color = Color(0.14902, 0.192157, 0.247059, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="BoxMesh" id="BoxMesh_ebpwq"]
 size = Vector3(0.94, 0.02, 0.54)
@@ -1326,6 +1360,7 @@ roughness = 0.85
 emission_enabled = true
 emission = Color(1, 0.701961, 0.278431, 1)
 emission_energy_multiplier = 0.9
+cull_mode = 2
 
 [sub_resource type="SphereMesh" id="SphereMesh_hfc8i"]
 radius = 0.13
@@ -1339,6 +1374,7 @@ roughness = 0.85
 emission_enabled = true
 emission = Color(1, 0.811765, 0.290196, 1)
 emission_energy_multiplier = 0.0
+cull_mode = 2
 
 [sub_resource type="BoxMesh" id="BoxMesh_y37be"]
 size = Vector3(1.86, 0.12, 2.3)
@@ -1346,6 +1382,8 @@ size = Vector3(1.86, 0.12, 2.3)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hskjd"]
 albedo_color = Color(0.45098, 0.478431, 0.580392, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="BoxMesh" id="BoxMesh_gs3v5"]
 size = Vector3(1.66, 0.04, 2.1)
@@ -1353,6 +1391,8 @@ size = Vector3(1.66, 0.04, 2.1)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1in6m"]
 albedo_color = Color(0.945098, 0.839216, 0.572549, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="BoxMesh" id="BoxMesh_h2tft"]
 size = Vector3(1.02, 0.05, 0.62)
@@ -1360,6 +1400,8 @@ size = Vector3(1.02, 0.05, 0.62)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vmskj"]
 albedo_color = Color(0.14902, 0.192157, 0.247059, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="BoxMesh" id="BoxMesh_tt5jn"]
 size = Vector3(0.94, 0.02, 0.54)
@@ -1370,6 +1412,7 @@ roughness = 0.85
 emission_enabled = true
 emission = Color(1, 0.701961, 0.278431, 1)
 emission_energy_multiplier = 0.9
+cull_mode = 2
 
 [sub_resource type="SphereMesh" id="SphereMesh_xy1vw"]
 radius = 0.13
@@ -1383,6 +1426,7 @@ roughness = 0.85
 emission_enabled = true
 emission = Color(1, 0.811765, 0.290196, 1)
 emission_energy_multiplier = 0.0
+cull_mode = 2
 
 [sub_resource type="BoxMesh" id="BoxMesh_iipf8"]
 size = Vector3(1.86, 0.12, 2.3)
@@ -1390,6 +1434,8 @@ size = Vector3(1.86, 0.12, 2.3)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qjc7f"]
 albedo_color = Color(0.45098, 0.478431, 0.580392, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="BoxMesh" id="BoxMesh_aaeep"]
 size = Vector3(1.66, 0.04, 2.1)
@@ -1397,6 +1443,8 @@ size = Vector3(1.66, 0.04, 2.1)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fe6tu"]
 albedo_color = Color(0.945098, 0.839216, 0.572549, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="BoxMesh" id="BoxMesh_w05um"]
 size = Vector3(1.02, 0.05, 0.62)
@@ -1404,6 +1452,8 @@ size = Vector3(1.02, 0.05, 0.62)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_56kql"]
 albedo_color = Color(0.14902, 0.192157, 0.247059, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="BoxMesh" id="BoxMesh_pgwyq"]
 size = Vector3(0.94, 0.02, 0.54)
@@ -1414,6 +1464,7 @@ roughness = 0.85
 emission_enabled = true
 emission = Color(1, 0.701961, 0.278431, 1)
 emission_energy_multiplier = 0.9
+cull_mode = 2
 
 [sub_resource type="SphereMesh" id="SphereMesh_70snj"]
 radius = 0.13
@@ -1427,6 +1478,7 @@ roughness = 0.85
 emission_enabled = true
 emission = Color(1, 0.811765, 0.290196, 1)
 emission_energy_multiplier = 0.0
+cull_mode = 2
 
 [sub_resource type="BoxMesh" id="BoxMesh_41h63"]
 size = Vector3(1.86, 0.12, 2.3)
@@ -1434,6 +1486,8 @@ size = Vector3(1.86, 0.12, 2.3)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nc2pf"]
 albedo_color = Color(0.45098, 0.478431, 0.580392, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="BoxMesh" id="BoxMesh_x1hin"]
 size = Vector3(1.66, 0.04, 2.1)
@@ -1441,6 +1495,8 @@ size = Vector3(1.66, 0.04, 2.1)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_l1jc2"]
 albedo_color = Color(0.945098, 0.839216, 0.572549, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="BoxMesh" id="BoxMesh_qww2t"]
 size = Vector3(1.02, 0.05, 0.62)
@@ -1448,6 +1504,8 @@ size = Vector3(1.02, 0.05, 0.62)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rltf5"]
 albedo_color = Color(0.14902, 0.192157, 0.247059, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="BoxMesh" id="BoxMesh_ft8pe"]
 size = Vector3(0.94, 0.02, 0.54)
@@ -1458,6 +1516,7 @@ roughness = 0.85
 emission_enabled = true
 emission = Color(1, 0.701961, 0.278431, 1)
 emission_energy_multiplier = 0.9
+cull_mode = 2
 
 [sub_resource type="SphereMesh" id="SphereMesh_l4q4j"]
 radius = 0.13
@@ -1471,6 +1530,7 @@ roughness = 0.85
 emission_enabled = true
 emission = Color(1, 0.811765, 0.290196, 1)
 emission_energy_multiplier = 0.0
+cull_mode = 2
 
 [sub_resource type="BoxMesh" id="BoxMesh_5a2p1"]
 size = Vector3(1.86, 0.12, 2.3)
@@ -1478,6 +1538,8 @@ size = Vector3(1.86, 0.12, 2.3)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f3mbr"]
 albedo_color = Color(0.45098, 0.478431, 0.580392, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="BoxMesh" id="BoxMesh_03r5l"]
 size = Vector3(1.66, 0.04, 2.1)
@@ -1485,6 +1547,8 @@ size = Vector3(1.66, 0.04, 2.1)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uc081"]
 albedo_color = Color(0.945098, 0.839216, 0.572549, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="BoxMesh" id="BoxMesh_643ln"]
 size = Vector3(1.02, 0.05, 0.62)
@@ -1492,6 +1556,8 @@ size = Vector3(1.02, 0.05, 0.62)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qx8km"]
 albedo_color = Color(0.14902, 0.192157, 0.247059, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="BoxMesh" id="BoxMesh_gpspy"]
 size = Vector3(0.94, 0.02, 0.54)
@@ -1502,6 +1568,7 @@ roughness = 0.85
 emission_enabled = true
 emission = Color(1, 0.701961, 0.278431, 1)
 emission_energy_multiplier = 0.9
+cull_mode = 2
 
 [sub_resource type="SphereMesh" id="SphereMesh_twuge"]
 radius = 0.13
@@ -1512,6 +1579,8 @@ rings = 8
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lp2g7"]
 albedo_color = Color(0.545098, 0.560784, 0.541176, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="SphereMesh" id="SphereMesh_nh7oe"]
 radius = 0.2
@@ -1570,6 +1639,8 @@ rings = 8
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vah0u"]
 albedo_color = Color(0.419608, 0.262745, 0.160784, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_ho7nk"]
 top_radius = 0.08
@@ -1595,6 +1666,8 @@ rings = 1
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_veq4c"]
 albedo_color = Color(0.545098, 0.560784, 0.541176, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="SphereMesh" id="SphereMesh_ruivv"]
 radius = 0.2
@@ -1653,6 +1726,8 @@ rings = 8
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7mmil"]
 albedo_color = Color(0.419608, 0.262745, 0.160784, 1)
 roughness = 0.85
+cull_mode = 2
+emission_enabled = true
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_46prg"]
 top_radius = 0.08
@@ -1676,11 +1751,12 @@ radial_segments = 8
 rings = 1
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uveos"]
-shading_mode = 0
-vertex_color_use_as_albedo = true
+cull_mode = 2
+albedo_color = Color(0, 0, 0, 1)
+metallic_specular = 0.0
+emission_enabled = true
 
 [sub_resource type="BoxMesh" id="BoxMesh_0w8u7"]
-material = SubResource("StandardMaterial3D_uveos")
 size = Vector3(0.11, 0.11, 0.11)
 
 [sub_resource type="Curve" id="Curve_x1ivl"]
@@ -3067,6 +3143,7 @@ emitting = false
 lifetime = 0.7
 one_shot = true
 explosiveness = 1.0
+material_override = SubResource("StandardMaterial3D_uveos")
 mesh = SubResource("BoxMesh_0w8u7")
 direction = Vector3(0, 1, 0)
 spread = 75.0

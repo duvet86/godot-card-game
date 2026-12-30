@@ -16,7 +16,7 @@ GODOT=/e/Godot/Godot_v4.8-stable_win64_console.exe
 "$GODOT" --headless --path . res://tests/run_tests.tscn        # run all tests; exit code 1 on failure
 ```
 
-There is no lint step. The browser version is built with `--headless --path . --export-release Web` into `build/web` (ignored by git). A push to `main` runs the tests and publishes it to GitHub Pages through `.github/workflows/web.yml`, which pins the Godot version and its checksums. The web build has no threads, so long work in one frame freezes the page.
+There is no lint step. The browser version is built with `--headless --path . --export-release Web` into `build/web` (ignored by git). A push to `main` runs the tests and publishes it to GitHub Pages through `.github/workflows/web.yml`, which pins the Godot version and its checksums. The web build has no threads, so long work in one frame freezes the page. Each kind of material (its shader features, not its colours) adds about two seconds to a first visit, so everything 3D shares two kinds. `scripts/import/share_materials.gd` converts models on import, a test checks models and scenes, and `Arena.warm_up()` draws them all while loading.
 
 Tests are plain `test_*` methods in `tests/run_tests.gd`, found by name and run in one go; there is no filter for a single test. Use `board()` and `creature()` to set up a position and `expect(actual, wanted, what)` to check it.
 

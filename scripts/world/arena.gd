@@ -195,7 +195,7 @@ func _rise(at: Vector3, color: Color, amount: int, speed: float, delay: float) -
 		await get_tree().create_timer(delay).timeout
 	var bits: CPUParticles3D = %Burst.duplicate()
 	bits.position = at + Vector3.UP * 0.3
-	bits.color = color
+	_glow(bits, color)
 	bits.amount = amount
 	bits.lifetime = 0.9
 	bits.explosiveness = 0.6
@@ -216,9 +216,8 @@ func _ring(at: Vector3, color: Color, from: float, to: float, delay: float, tilt
 	if delay > 0.0:
 		await get_tree().create_timer(delay).timeout
 	var ring: MeshInstance3D = %Ring.duplicate()
-	var material: StandardMaterial3D = ring.material_override.duplicate()
-	material.albedo_color = Color(color, 0.9)
-	ring.material_override = material
+	var material := _glow(ring, color)
+	material.albedo_color.a = 0.9
 	add_child(ring)
 	ring.position = at
 	ring.rotation.x = tilt
@@ -239,12 +238,21 @@ func _burst(at: Vector3, color: Color, amount: int, delay: float) -> void:
 	var bits: CPUParticles3D = %Burst.duplicate()
 	add_child(bits)
 	bits.position = at
-	bits.color = color
+	_glow(bits, color)
 	bits.amount = amount
 	bits.visible = true
 	bits.emitting = true
 	bits.finished.connect(bits.queue_free)
 	_jolt = 1.0
+
+
+## Gives a mesh or its particles a plain colour that light doesn't change. Done with a glow on
+## black, because an unshaded material would be one more kind for a browser to prepare.
+func _glow(thing: GeometryInstance3D, color: Color) -> StandardMaterial3D:
+	var material: StandardMaterial3D = thing.material_override.duplicate()
+	material.emission = color
+	thing.material_override = material
+	return material
 
 
 func _beam(at: Vector3, color: Color) -> void:
