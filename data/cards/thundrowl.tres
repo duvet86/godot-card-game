@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/thundrowl.glb" id="1"]
+[ext_resource type="Script" path="res://scripts/data/move_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/pictures/thundrowl.png" id="3"]
+[ext_resource type="Script" path="res://scripts/data/card_data.gd" id="4"]
+
+[sub_resource type="Resource" id="Resource_a"]
+script = ExtResource("2")
+name = "Omen"
+cost = 0
+damage = 2
+draw = 1
+
+[sub_resource type="Resource" id="Resource_b"]
+script = ExtResource("2")
+name = "Thunderclap"
+cost = 3
+damage = 5
+draw = 2
+
+[resource]
+script = ExtResource("4")
+name = "Thundrowl"
+kind = 0
+cost = 3
+model = ExtResource("1")
+picture = ExtResource("3")
+element = 4
+form = 3
+evolves_from = "duskhoot"
+health = 13
+moves = Array[ExtResource("2")]([SubResource("Resource_a"), SubResource("Resource_b")])
