@@ -6,6 +6,8 @@ extends Control
 signal action_chosen(action: Dictionary)
 signal move_pointed(lane: int, move: int)
 signal move_left
+## Pointing at Guard ("guard") or Move ("shift"), even when it can't be used.
+signal order_pointed(lane: int, type: String)
 signal asked_about(side: int, lane: int)
 ## The Move button was pressed, or the creature is being dragged.
 signal move_pressed(lane: int)
@@ -28,6 +30,11 @@ func _ready() -> void:
 	%Target.set_drag_forwarding(Callable(), _can_drop_data, _drop_data)
 	%Guard.pressed.connect(func() -> void: action_chosen.emit({type = "guard", lane = lane}))
 	%Move.pressed.connect(func() -> void: move_pressed.emit(lane))
+	for order: Array in [[%Guard, "guard"], [%Move, "shift"]]:
+		order[0].mouse_entered.connect(func() -> void: order_pointed.emit(lane, order[1]))
+		order[0].focus_entered.connect(func() -> void: order_pointed.emit(lane, order[1]))
+		order[0].mouse_exited.connect(move_left.emit)
+		order[0].focus_exited.connect(move_left.emit)
 	for i in _moves.size():
 		_moves[i].pressed.connect(func() -> void: action_chosen.emit({type = "attack", lane = lane, move = i}))
 		_moves[i].mouse_entered.connect(func() -> void: if not _moves[i].disabled: move_pointed.emit(lane, i))
@@ -70,8 +77,10 @@ func _drop_data(_at: Vector2, data: Variant) -> void:
 	action_chosen.emit(find_action.call(side, lane, data))
 
 
-func show_target(action: Dictionary) -> void:
+## `preview` only shows where an action could go: it can't be clicked.
+func show_target(action: Dictionary, preview := false) -> void:
 	_target_action = action
+	%Target.mouse_filter = MOUSE_FILTER_IGNORE if preview else MOUSE_FILTER_STOP
 	%Target.visible = not action.is_empty()
 	if %Target.visible:
 		%TargetLabel.text = {play = "Place here", set = "Set trap", evolve = "Evolve", charm = "Use here", infuse = "Infuse: +%d damage" % MatchState.INFUSE_DAMAGE,
@@ -84,7 +93,8 @@ func is_target() -> bool:
 
 
 func show_moving(moving: bool) -> void:
-	%Move.text = "Cancel" if moving else "Move"
+	if moving:
+		%Move.show_cancel()
 
 
 func show_aim(text: String) -> void:
@@ -109,7 +119,7 @@ func refresh(m: MatchState, actions: Array[Dictionary]) -> void:
 		return
 
 	for state in Details.states(kith):
-		_tag(state.name, state.tag)
+		_tag(state.get("label", state.name), state.tag)
 	if yours and your_turn:
 		if kith.played_turn == m.turn: _tag("Attacks next turn")
 		elif kith.attacked_turn == m.turn and not kith.guarding: _tag("Attacked")
@@ -122,8 +132,11 @@ func refresh(m: MatchState, actions: Array[Dictionary]) -> void:
 	%HealthText.text = "%d/%d" % [kith.health_left(), kith.card.health]
 	%Health.max_value = kith.card.health
 	%Health.value = kith.health_left()
-	%Guard.visible = actions.has({type = "guard", lane = lane}) and yours
-	%Move.visible = _can_move
+	%Guarding.visible = kith.guarding
+	%Orders.visible = yours
+	if yours:
+		%Guard.show_order(actions.has({type = "guard", lane = lane}), Tips.order_note(m, lane, "guard")[0])
+		%Move.show_order(_can_move, Tips.order_note(m, lane, "shift")[0])
 	for i in _moves.size():
 		var move := kith.card.moves[i]
 		var damage := MatchState.attack_damage(kith, i, foe)

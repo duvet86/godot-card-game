@@ -56,6 +56,7 @@ func _ready() -> void:
 		zone.action_chosen.connect(act)
 		zone.move_pointed.connect(_preview)
 		zone.move_left.connect(_end_preview)
+		zone.order_pointed.connect(_preview_order)
 		zone.asked_about.connect(_describe_creature)
 		zone.move_pressed.connect(func(lane: int) -> void: _start_moving(-1 if _moving == lane else lane))
 		zone.move_dragged.connect(func(lane: int) -> void: _start_moving.call_deferred(lane))
@@ -201,10 +202,13 @@ func act(action: Dictionary) -> void:
 
 
 func _perform(action: Dictionary) -> void:
+	var side := state.active
 	_log.perform(action)
 	_save()
 	if action.type in ["play", "set", "guard", "shift"]:
 		Sound.play(action.type)
+	if action.type in ["guard", "shift"]:
+		_float("Guard" if action.type == "guard" else "Moved", _middle({side = side, lane = action.get("to", action.lane)}), 0.0, action.type)
 	if state.winner != -1:
 		Sound.finish(state.winner == YOU)
 		# A gauntlet deck changes as it goes, so it has no id and nothing is recorded for it.
@@ -364,9 +368,22 @@ func _preview(lane: int, index: int) -> void:
 	%Hint.text = "%s: %d damage to %s%s.%s %s%s" % [move.name, damage, foe.card.name, why, ending, move.explanation(), risk]
 
 
+## Explains Guard or Move, and lights up the lanes a move could go to.
+func _preview_order(lane: int, type: String) -> void:
+	if state.active != YOU or not in_progress() or _moving != -1 or _selected != -1 or get_viewport().gui_is_dragging():
+		return
+	%Hint.text = Tips.order_note(state, lane, type)[1]
+	if type == "shift":
+		for action in _your_actions():
+			if action.type == "shift" and action.lane == lane:
+				_zone(YOU, action.to).show_target(action, true)
+
+
 func _end_preview() -> void:
 	for zone: Zone in _zones:
 		zone.show_aim("")
+		if _moving == -1 and _selected == -1:
+			zone.show_target({})
 	if state:
 		var actions := _your_actions()
 		%Hint.text = _hint(actions, _current_tip(actions))
@@ -392,6 +409,8 @@ func _find_hovered() -> Array:
 	var control := get_viewport().gui_get_hovered_control()
 	var on_trap := control != null and control.theme_type_variation == &"TagTrap"
 	while control and control != self:
+		if control is OrderRow: # Its hint says enough, and Move lights up lanes the panel would cover.
+			return []
 		if control is CardView and control.get_parent() == %Hand:
 			return ["hand", control.hand_index] if control.hand_index != _selected else []
 		if control is Zone:

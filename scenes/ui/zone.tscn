@@ -1,8 +1,11 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/zone.gd" id="1_w4b2b"]
 [ext_resource type="PackedScene" path="res://scenes/ui/move_row.tscn" id="2_pn7s6"]
 [ext_resource type="Script" path="res://scripts/ui/move_row.gd" id="3_ryqo7"]
+[ext_resource type="PackedScene" path="res://scenes/ui/order_row.tscn" id="4_order"]
+[ext_resource type="Texture2D" path="res://assets/icons/guard.svg" id="5_guard"]
+[ext_resource type="Texture2D" path="res://assets/icons/move.svg" id="6_move"]
 
 [node name="Zone" type="Control"]
 layout_mode = 3
@@ -50,21 +53,17 @@ theme_override_font_sizes/font_size = 17
 text = "Name"
 clip_text = true
 
-[node name="Guard" type="Button" parent="Stack/Panel/Rows/Top"]
+[node name="Guarding" type="TextureRect" parent="Stack/Panel/Rows/Top"]
 unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
-tooltip_text = "Skip this attack. Until your next turn, take half damage
-and lose no health if knocked out."
-theme_type_variation = &"Order"
-text = "Guard"
-
-[node name="Move" type="Button" parent="Stack/Panel/Rows/Top"]
-unique_name_in_owner = true
-layout_mode = 2
-tooltip_text = "Move to the lane beside this one, once a turn.
-You can also drag the creature there."
-theme_type_variation = &"Order"
-text = "Move"
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("5_guard")
+expand_mode = 1
+stretch_mode = 5
+self_modulate = Color(0.0980392, 0.101961, 0.0862745, 1)
 
 [node name="HealthText" type="Label" parent="Stack/Panel/Rows/Top"]
 unique_name_in_owner = true
@@ -99,6 +98,23 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"MoveButton"
 script = ExtResource("3_ryqo7")
+
+[node name="Orders" type="HBoxContainer" parent="Stack/Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Guard" parent="Stack/Panel/Rows/Orders" instance=ExtResource("4_order")]
+unique_name_in_owner = true
+layout_mode = 2
+icon_picture = ExtResource("5_guard")
+title = "Guard"
+
+[node name="Move" parent="Stack/Panel/Rows/Orders" instance=ExtResource("4_order")]
+unique_name_in_owner = true
+layout_mode = 2
+icon_picture = ExtResource("6_move")
+title = "Move"
 
 [node name="Target" type="Button" parent="."]
 unique_name_in_owner = true

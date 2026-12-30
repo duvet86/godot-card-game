@@ -92,6 +92,32 @@ static func blocked_by(state: MatchState, card: CardData) -> PackedStringArray:
 	return ["No use yet", "Nothing for %s to do right now. %s" % [card.name, card.text]]
 
 
+## What Guard or Move ("shift") costs and does for the player's creature, or why it can't be used
+## now: [short note, full sentence].
+static func order_note(state: MatchState, lane: int, type: String) -> PackedStringArray:
+	var me := state.players[0]
+	var kith := me.lanes[lane]
+	var who := kith.card.name
+	if type == "shift":
+		if me.shifted:
+			return ["Used this turn", "You've already moved a creature this turn. You can move one again next turn."]
+		if kith.rooted:
+			return ["Rooted", "%s is rooted, so it can't move or attack this turn." % who]
+		var beside := [lane - 1, lane + 1].filter(func(to: int) -> bool: return to >= 0 and to < MatchState.LANES)
+		if beside.all(func(to: int) -> bool: return me.lanes[to] != null and me.lanes[to].rooted):
+			return ["Blocked", "%s has nowhere to go: the creature beside it is rooted." % who]
+		return ["Free, once a turn", "Move: %s goes to a glowing lane beside it, or swaps with the creature there. It's free, and doesn't use its attack." % who]
+	if kith.guarding:
+		return ["Guarding now", "%s is guarding until your next turn: it takes half damage, and you lose no health if it's knocked out." % who]
+	if kith.rooted:
+		return ["Rooted", "%s is rooted, so it can't guard this turn." % who]
+	if kith.played_turn == state.turn:
+		return ["New this turn", "%s has just arrived. It can attack or guard from next turn." % who]
+	if kith.attacked_turn == state.turn:
+		return ["Already attacked", "%s has already attacked, and guarding takes the place of an attack." % who]
+	return ["Uses its attack", "Guard: %s won't attack this turn. Until your next turn it takes half damage, and you lose no health if it's knocked out." % who]
+
+
 ## {id, text} for the most useful tip right now, or {}.
 static func suggest(state: MatchState, actions: Array[Dictionary]) -> Dictionary:
 	if not enabled():
@@ -113,7 +139,7 @@ static func suggest(state: MatchState, actions: Array[Dictionary]) -> Dictionary
 	if can.call("infuse") and "attack" in learned and actions.any(func(a: Dictionary) -> bool: return a.type == "infuse" and only_infuses(a.hand, actions)):
 		return {id = "infuse", text = "A card marked Infuse has no other use now. Drag it onto a creature: for 1 spark, its next attack does %d more damage." % MatchState.INFUSE_DAMAGE}
 	if can.call("guard") and "attack" in learned:
-		return {id = "guard", text = "A creature in danger? Press Guard instead of attacking. It takes half damage until your next turn."}
+		return {id = "guard", text = "A creature in danger? Press Guard under its attacks. It gives up its attack and takes half damage until your next turn."}
 	if can.call("shift") and "attack" in learned:
 		return {id = "shift", text = "Once a turn, you can move a creature to the lane beside it. Drag it there, or press Move and choose a lane."}
 	if can.call("charm"):

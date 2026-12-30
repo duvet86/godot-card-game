@@ -43,6 +43,8 @@ Tests are plain `test_*` methods in `tests/run_tests.gd`, found by name and run 
 
 **Card details:** `Battle._process()` finds what the mouse is over and shows it in the `Details` panel (`scripts/ui/details.gd`), which replaces tooltips on cards and creatures during a battle. Its text comes from static functions, and `Details.states()` also names the tags in a `Zone`. The advice at the bottom is `Tips.about_card()` and `Tips.about_creature()`, which must never use the rival's hand, deck or trap identities.
 
+**Guard and Move** are `OrderRow` buttons in a `Zone`. `Tips.order_note()` gives their cost or the reason they're disabled, and has to agree with `legal_actions()`; a test compares the two.
+
 **Element colours:** `CardData.ELEMENT_COLORS` is the only place they are set. Where text shows BBCode, name an element with `CardData.colored_element()`. A test checks they are readable both under dark text and as text on dark panels.
 
 **Element effects:** each element has one move effect that only its creatures use: Stoke (Cinder), Tend (Bloom), Ram (Stone), Drift (Gale) and Ebb (Tide), on `MoveData`. Each element has three creature lines; the starter decks use only the first two, and the third is for decks the player builds. The starter decks were balanced by having the rival play all of them against each other at Sharp and Hard, so measure again after changing cards.

@@ -9,7 +9,7 @@ const EMPTY_PAD := Color("737a94")
 ## Colour of each element effect, and of Infuse and Deep Roots, here and in the words that float up. Named after its event.
 const EFFECT_COLORS: Dictionary[String, Color] = {
 	stoke = Color("ff8a2a"), tend = Color("9be36a"), ram = Color("a6ecff"), drift = Color("d9d2ff"), ebb = Color("4fb4ff"),
-	infuse = Color("ffcf4a"), regrow = Color("9be36a"),
+	infuse = Color("ffcf4a"), regrow = Color("9be36a"), guard = Color("f2f0e4"), shift = Color("f2f0e4"),
 }
 ## Seconds an attacker needs to get back to its place.
 const RETURN := 0.34

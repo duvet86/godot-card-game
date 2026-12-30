@@ -67,10 +67,11 @@ static func creature_text(kith: Kith, foe: Kith) -> String:
 
 
 ## The temporary and lasting states a creature is in, as {name, tag, meaning}. `tag` is the theme type.
+## A `label` replaces the name on the tag.
 static func states(kith: Kith) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if kith.guarding:
-		out.append({name = "Guarding", tag = &"TagBright", meaning = "Takes half damage, and costs no health if knocked out."})
+		out.append({name = "Guarding", label = "Guarding: half damage", tag = &"TagBright", meaning = "Takes half damage, and costs no health if knocked out."})
 	if kith.power:
 		var card := Cards.with_power(kith.power)
 		out.append({name = card.name, tag = &"TagBright", meaning = card.text})

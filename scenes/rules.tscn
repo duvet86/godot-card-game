@@ -36,8 +36,8 @@ Evolve a creature that was already in play. It keeps its damage, shakes off Burn
 Use charms.
 Set traps face down, one in each lane.
 Attack once with each creature. The free move is always there; the second costs spark.
-Guard with a creature instead of attacking.
-Move one creature to a neighbouring lane, swapping places if someone is there.
+Guard with a creature. This uses its attack.
+Move one creature to a neighbouring lane, swapping places if someone is there. This is free, and it can still attack.
 Infuse a creature once: give up a creature card from your hand and pay {infuse_cost} spark, and its next attack does {infuse} more damage. Good for cards you can't play.
 [/ul]
 

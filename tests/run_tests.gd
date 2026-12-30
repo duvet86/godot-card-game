@@ -569,6 +569,25 @@ func test_details_of_a_creature() -> void:
 	expect("%d damage now, usually %d" % [move.damage + 4, move.damage] in text, true, "damage against the creature it faces")
 
 
+func test_order_notes_match_the_rules() -> void:
+	var note := func(m: MatchState, type: String) -> String: return Tips.order_note(m, 0, type)[0]
+	var usable := {guard = "Uses its attack", shift = "Free, once a turn"}
+	for changes: Dictionary in [{}, {rooted = true}, {played_turn = 1}, {attacked_turn = 1}, {attacked_turn = 1, guarding = true}]:
+		for shifted: bool in [false, true]:
+			for beside: Kith in [null, creature("burrlo"), creature("burrlo", {rooted = true})]:
+				var m := board([creature("sootle", changes), beside])
+				m.players[0].shifted = shifted
+				var actions := m.legal_actions()
+				for type: String in usable:
+					var legal := actions.any(func(a: Dictionary) -> bool: return a.type == type and a.lane == 0)
+					expect(note.call(m, type) == usable[type], legal, "%s says it's usable only when it is, %s" % [type, changes])
+	expect(note.call(board([creature("sootle", {attacked_turn = 1})]), "guard"), "Already attacked", "why it can't guard")
+	var moved := board([creature("sootle"), creature("burrlo")])
+	moved.apply({type = "shift", lane = 0, to = 1})
+	expect(note.call(moved, "shift"), "Used this turn", "one move a turn")
+	expect(moved.legal_actions().has({type = "attack", lane = 1, move = 0}), true, "a creature can attack after moving")
+
+
 func test_tips_about_cards() -> void:
 	var evolved := ""
 	for card: CardData in Cards.all.values():
