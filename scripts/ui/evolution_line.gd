@@ -48,5 +48,16 @@ func _get_tooltip(at_position: Vector2) -> String:
 	for form: Control in %Forms.get_children():
 		if form.has_meta("card") and form.get_global_rect().has_point(get_global_transform() * at_position):
 			var card: CardData = form.get_meta("card")
-			return "%s\n%s" % [card.name, card.facts()]
+			return "%s\n%s" % [card.name, card.facts(true)]
 	return ""
+
+
+## The usual tooltip can't show the element in its colour.
+func _make_custom_tooltip(for_text: String) -> Object:
+	var label := RichTextLabel.new()
+	label.bbcode_enabled = true
+	label.fit_content = true
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	label.add_theme_font_size_override("normal_font_size", 15)
+	label.text = for_text
+	return label

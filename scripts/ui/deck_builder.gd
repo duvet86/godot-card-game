@@ -18,6 +18,7 @@ func _ready() -> void:
 			heading.text = title
 			if card.is_creature():
 				heading.text += "   (strong against %s)" % CardData.ELEMENT_NAMES[CardData.BEATS[card.element]]
+				heading.add_theme_color_override("font_color", card.color())
 			%Groups.add_child(heading)
 			%Groups.add_child(HFlowContainer.new())
 			%Groups.get_child(-1).add_theme_constant_override("h_separation", 12)

@@ -3,23 +3,30 @@ extends PanelContainer
 ## Everything about the card or creature under the mouse during a battle.
 ## It ignores the mouse itself, so it never blocks a click.
 
+const TRAP_COLOR := Color("aebccb")
 const FORMS := ["", "First form", "Second form", "Final form"]
 
 
 func show_card(card: CardData, tip: String) -> void:
-	_fill(card.name, card.cost, card_text(card), tip)
+	_fill(card.name, card.cost, card_text(card), tip, card.color())
 
 
 func show_creature(kith: Kith, foe: Kith, tip: String) -> void:
-	_fill(kith.card.name, kith.card.cost, creature_text(kith, foe), tip)
+	_fill(kith.card.name, kith.card.cost, creature_text(kith, foe), tip, kith.card.color())
 
 
 func show_secret_trap() -> void:
-	_fill("Face-down trap", -1, "Your rival's secret. It's waiting for you to attack in this lane.", "")
+	_fill("Face-down trap", -1, "Your rival's secret. It's waiting for you to attack in this lane.", "", TRAP_COLOR)
 
 
-func _fill(title: String, cost: int, body: String, tip: String) -> void:
+## `color` is the card's own, on the name and the panel's edge.
+func _fill(title: String, cost: int, body: String, tip: String, color: Color) -> void:
 	%Title.text = title
+	%Title.add_theme_color_override("font_color", color)
+	var edge: StyleBoxFlat = get_theme_stylebox("panel", &"PopupBox").duplicate()
+	edge.border_color = color
+	edge.border_width_top = 5
+	add_theme_stylebox_override("panel", edge)
 	%Spark.text = "%d spark" % cost if cost >= 0 else ""
 	%Body.text = body
 	%Tip.text = tip
@@ -82,8 +89,8 @@ static func _creature_facts(card: CardData, health: String) -> String:
 	var strong: CardData.Element = CardData.BEATS[card.element]
 	var weak: CardData.Element = CardData.BEATS.find_key(card.element)
 	var lines: PackedStringArray = [
-		"%s, %s, %s" % [card.element_name(), FORMS[card.form].to_lower(), health],
-		"Strong against %s, weak to %s" % [CardData.ELEMENT_NAMES[strong], CardData.ELEMENT_NAMES[weak]],
+		"%s, %s, %s" % [CardData.colored_element(card.element), FORMS[card.form].to_lower(), health],
+		"Strong against %s, weak to %s" % [CardData.colored_element(strong), CardData.colored_element(weak)],
 	]
 	for line in Cards.evolution_lines():
 		if card.id in line and line.size() > 1:

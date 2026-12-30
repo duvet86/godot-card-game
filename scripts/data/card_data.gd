@@ -26,8 +26,9 @@ const BEATS := {
 	Element.TIDE: Element.CINDER,
 }
 const ELEMENT_NAMES := ["", "Cinder", "Bloom", "Stone", "Gale", "Tide"]
+## Used behind dark text on cards and as text on dark panels, so they have to suit both.
 const ELEMENT_COLORS: Array[Color] = [
-	Color("ecd8a6"), Color("f0a24e"), Color("a9c763"), Color("cdb99e"), Color("c5c0f0"), Color("7cc6d2"),
+	Color("ecd8a6"), Color("ff7a52"), Color("86d14a"), Color("c79a62"), Color("b99bff"), Color("4dbdf0"),
 ]
 
 @export var name := ""
@@ -84,11 +85,16 @@ func explanation() -> String:
 	return "\n".join(parts)
 
 
-## Cost, health and moves, for tooltips where the card itself isn't shown.
-func facts() -> String:
+## An element's name in its colour, for text that shows BBCode.
+static func colored_element(which: Element) -> String:
+	return "[color=%s]%s[/color]" % [ELEMENT_COLORS[which].to_html(false), ELEMENT_NAMES[which]]
+
+
+## Cost, health and moves, for tooltips where the card itself isn't shown. `colored` adds BBCode.
+func facts(colored := false) -> String:
 	if not is_creature():
 		return "Costs %d. %s" % [cost, text]
-	var lines: PackedStringArray = ["%s, costs %d, %d HP" % [element_name(), cost, health]]
+	var lines: PackedStringArray = ["%s, costs %d, %d HP" % [colored_element(element) if colored else element_name(), cost, health]]
 	if evolves_from:
 		lines.append("Evolves from " + Cards.find(evolves_from).name)
 	for move in moves:

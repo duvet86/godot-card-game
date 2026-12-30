@@ -5,7 +5,9 @@ extends Control
 func _ready() -> void:
 	var beats: PackedStringArray = []
 	for element: CardData.Element in CardData.BEATS:
-		beats.append("%s beats %s" % [CardData.ELEMENT_NAMES[element], CardData.ELEMENT_NAMES[CardData.BEATS[element]]])
+		beats.append("%s beats %s" % [CardData.colored_element(element), CardData.colored_element(CardData.BEATS[element])])
+	for element: CardData.Element in CardData.BEATS:
+		%Text.text = %Text.text.replace("(%s)" % CardData.ELEMENT_NAMES[element], "(%s)" % CardData.colored_element(element))
 	%Text.text = %Text.text.format({
 		health = MatchState.START_HEALTH, start = MatchState.START_SPARK, most = MatchState.MAX_SPARK,
 		bonus = MatchState.ELEMENT_BONUS, beats = "\n".join(beats), size = DeckData.SIZE,

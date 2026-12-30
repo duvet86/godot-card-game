@@ -122,6 +122,9 @@ func _show_deck() -> void:
 		var button := Button.new()
 		button.text = "%s x%d" % [card.name, _run.cards[card.id]]
 		button.tooltip_text = card.facts()
+		if card.is_creature():
+			for state: String in ["font_color", "font_hover_color", "font_focus_color"]:
+				button.add_theme_color_override(state, card.color())
 		button.toggle_mode = true
 		button.button_group = group
 		button.disabled = not _run.can_swap(_added, card.id) if _added else true

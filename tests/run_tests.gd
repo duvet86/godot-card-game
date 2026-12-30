@@ -541,6 +541,24 @@ func test_details_describe_every_card() -> void:
 			expect(Cards.find(card.evolves_from).name + " > " in text, true, "%s shows what it evolves from" % card.id)
 
 
+## WCAG contrast between two colours, from 1 to 21.
+func contrast(a: Color, b: Color) -> float:
+	var light := [a, b].map(func(c: Color) -> float:
+		var l := c.srgb_to_linear()
+		return 0.2126 * l.r + 0.7152 * l.g + 0.0722 * l.b + 0.05)
+	return light.max() / light.min()
+
+
+func test_element_colors() -> void:
+	for element: CardData.Element in CardData.BEATS:
+		var color := CardData.ELEMENT_COLORS[element]
+		expect(contrast(color, Color("191a16")) >= 4.5, true, "dark text is readable on %s" % CardData.ELEMENT_NAMES[element])
+		expect(contrast(color, Color("0f2523")) >= 4.5, true, "%s is readable on a dark panel" % CardData.ELEMENT_NAMES[element])
+	var text := Details.card_text(Cards.find("sootle"))
+	for element: CardData.Element in [CardData.Element.CINDER, CardData.Element.BLOOM, CardData.Element.TIDE]:
+		expect(CardData.colored_element(element) in text, true, "the details colour %s" % CardData.ELEMENT_NAMES[element])
+
+
 func test_details_of_a_creature() -> void:
 	var kith := creature("sootle", {damage = 1, burn = 2, shield = 1, boost = 2, rooted = true, guarding = true, power = CardData.Effect.THORNS})
 	expect(Details.states(kith).map(func(s: Dictionary) -> String: return s.name),
