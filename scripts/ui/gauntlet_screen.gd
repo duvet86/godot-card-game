@@ -70,26 +70,23 @@ func _show_rivals() -> void:
 		%Rivals.add_child(label)
 
 
-## Says so when starting the next match would put an end to an ordinary one.
-func warn_about_battle(unfinished: bool) -> void:
-	%Warning.visible = unfinished and _run.stage() in [Gauntlet.Stage.FIGHT, Gauntlet.Stage.REWARD]
-
-
-## The next rival's fully evolved creatures, with the biggest in the middle.
+## The next rival's best creatures, or your own once you've won, with the biggest in the middle.
 func _show_creatures() -> void:
 	var stage := _run.stage()
-	%Middle.visible = stage in [Gauntlet.Stage.FIGHT, Gauntlet.Stage.REWARD]
+	%Middle.visible = stage != Gauntlet.Stage.LOST
 	if not %Middle.visible:
 		%Showcase.show_cards([] as Array[String])
 		return
-	var rival := _run.rival_deck()
+	var won := stage == Gauntlet.Stage.WON
+	var deck := _run.deck() if won else _run.rival_deck()
 	# Beside the cards on offer there's less room, so say whose creatures these are.
-	%CreaturesTitle.text = "Next rival: %s, playing %s" % [rival.name, Rival.LEVEL_NAMES[_run.level()]]
-	%CreaturesTitle.visible = stage == Gauntlet.Stage.REWARD
+	%CreaturesTitle.visible = stage != Gauntlet.Stage.FIGHT
+	%CreaturesTitle.text = "Your champions" if won \
+			else "Next rival: %s, playing %s" % [deck.name, Rival.LEVEL_NAMES[_run.level()]]
 	%Showcase.custom_minimum_size.y = 170 if stage == Gauntlet.Stage.REWARD else 400
 	var line: Array[String] = []
 	var small: Array[String] = []
-	for id in rival.final_forms():
+	for id in deck.champions():
 		(line if Cards.find(id).form == 3 else small).append(id)
 	if small:
 		line.push_front(small.pop_front())

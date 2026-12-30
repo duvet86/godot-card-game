@@ -454,7 +454,9 @@ func test_deck_final_forms() -> void:
 	deck.cards = {grittle = 3, stokejaw = 2, burrlo = 1, broth = 1}
 	expect(deck.final_forms(), ["stokejaw", "burrlo"], "a line stops at the last form in the deck")
 	for id: String in Cards.starters:
-		expect(Cards.starters[id].final_forms().size(), Showcase.PLACES.size(), "%s fills the showcase" % id)
+		expect(Cards.starters[id].champions().size(), 4, "%s fills the showcase" % id)
+	deck.cards = {grittle = 1, burrlo = 1, thistlemaw = 1, shardle = 1, druzejaw = 1, geodrake = 1, kitelet = 1, clingle = 1}
+	expect(deck.champions(), ["geodrake", "thistlemaw", "grittle", "kitelet"], "the furthest evolved are shown, four at most")
 
 
 func test_gauntlet_run() -> void:

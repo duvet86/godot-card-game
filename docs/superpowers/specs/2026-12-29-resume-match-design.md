@@ -6,7 +6,8 @@ Approved 2026-12-29.
 
 - The match is saved after every action. After a restart, Home offers "Continue battle", or "Continue gauntlet" if it's part of a run.
 - Board, hands, traps, log and summary come back. Undo doesn't reach back past a restart.
-- One match is kept. Start battle asks for a second press before replacing it, and the gauntlet screen warns about it. Replacing a gauntlet match that way still starts it over.
+- One ordinary match is kept, and Start battle asks for a second press before replacing it.
+- Since 2026-12-30 a gauntlet match is kept separately, so neither can replace the other. Before that, starting an ordinary battle let you play a gauntlet match over. Abandoning a run also drops its match.
 
 **How:** `MatchLog` saves the decks, seed and actions, and replays them on loading. A fingerprint of the board shows whether the replay came out the same. If cards or rules have changed too much, the match is dropped; a gauntlet run is kept and only its match starts over.
 

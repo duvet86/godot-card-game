@@ -12,6 +12,10 @@ const YOU := 0
 const RIVAL := 1
 const CARD_VIEW := preload("res://scenes/ui/card_view.tscn")
 const CARD_WIDTH := 164.0
+## Names of the rival's speeds, and the seconds it waits before each action.
+const SPEEDS := {Slow = 2.2, Normal = 1.3, Fast = 0.65}
+## Extra seconds to read a card that has just been held up.
+const READING := 1.0
 const UNDOABLE := ["play", "evolve", "shift", "set", "guard"]
 
 var arena: Arena
@@ -23,7 +27,6 @@ var run: Gauntlet:
 		if is_node_ready():
 			%Again.text = "Continue" if run else "Play again"
 			%ChangeDecks.visible = run == null
-			_save()
 
 var _decks: Array[DeckData] = []
 var _level := Rival.Level.RELAXED
@@ -83,16 +86,42 @@ func start(decks: Array[DeckData], level: Rival.Level, random_seed := randi(), f
 	_save()
 
 
-## Picks up the match that was being played when the game was closed. Returns false if there
-## isn't one. `current` is the gauntlet it may have been part of.
-func resume(current: Gauntlet) -> bool:
-	var saved: Dictionary = Save.setting("match", {})
-	var log := MatchLog.from_save(saved)
-	if log == null or log.state.winner != -1:
+## Opens the unfinished match of a gauntlet, or the ordinary one if `of` is null, unless it's
+## open already. Returns false if there isn't one.
+func resume(of: Gauntlet) -> bool:
+	if in_progress() and run == of:
+		return true
+	var log := _saved_match(of)
+	if log == null:
 		return false
+	run = of
 	_open(log)
-	run = current if saved.get("gauntlet", false) else null
 	return true
+
+
+func has_unfinished(of: Gauntlet) -> bool:
+	return _saved_match(of) != null
+
+
+func _saved_match(of: Gauntlet) -> MatchLog:
+	var log := MatchLog.from_save(Save.setting(_slot(of), {}))
+	return log if log and log.state.winner == -1 else null
+
+
+## A gauntlet match is saved apart from an ordinary one, so neither can replace the other.
+func _slot(of: Gauntlet) -> String:
+	return "gauntlet_match" if of else "match"
+
+
+## Leaves the gauntlet and forgets its match.
+func drop_gauntlet() -> void:
+	Save.set_setting("gauntlet_match", {})
+	if run:
+		run = null
+		_log = null
+		state = null
+		%RivalTimer.stop()
+		%Result.hide()
 
 
 func _open(log: MatchLog) -> void:
@@ -117,11 +146,7 @@ func _open(log: MatchLog) -> void:
 func _save() -> void:
 	if state == null:
 		return
-	var saved := {}
-	if in_progress():
-		saved = _log.to_save()
-		saved.gauntlet = run != null
-	Save.set_setting("match", saved)
+	Save.set_setting(_slot(run), _log.to_save() if in_progress() else {})
 
 
 ## Called when the player leaves or comes back to this screen part-way through a match.
@@ -167,7 +192,8 @@ func _perform(action: Dictionary) -> void:
 
 func _queue_rival() -> void:
 	if in_progress() and state.active == RIVAL:
-		%RivalTimer.start(2.3 if %Reveal.visible else 1.3)
+		var wait: float = SPEEDS.get(Save.setting("rival_speed", "Normal"), SPEEDS.Normal)
+		%RivalTimer.start(wait + (READING if %Reveal.visible else 0.0))
 
 
 func _rival_move() -> void:
@@ -527,7 +553,7 @@ func _announce(yours: bool) -> void:
 
 func _show_result() -> void:
 	await get_tree().create_timer(1.0).timeout
-	if in_progress():
+	if state == null or in_progress():
 		return
 	%ResultTitle.text = "You won!" if state.winner == YOU else "Your rival won"
 	%ResultText.text = "The match lasted %d turns." % state.turn

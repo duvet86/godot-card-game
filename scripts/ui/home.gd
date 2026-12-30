@@ -11,9 +11,8 @@ const DECK_BUTTON := preload("res://scenes/ui/deck_button.tscn")
 ## The gauntlet being played, or null.
 var run: Gauntlet
 
-## Whether a match is waiting to be continued, and whether it's part of the gauntlet.
+## Whether an ordinary match is waiting to be continued. A gauntlet match has its own button.
 var unfinished := false
-var unfinished_gauntlet := false
 
 var _chosen := ""
 var _sure := false
@@ -26,6 +25,11 @@ func _ready() -> void:
 	%StartGauntlet.pressed.connect(func() -> void: gauntlet_requested.emit(_find_deck(_chosen)))
 	%Abandon.pressed.connect(_abandon)
 	%Tips.toggled.connect(Tips.set_enabled)
+	for speed: String in Battle.SPEEDS:
+		%Speed.add_item(speed)
+		if speed == Save.setting("rival_speed", "Normal"):
+			%Speed.select(%Speed.item_count - 1)
+	%Speed.item_selected.connect(func(i: int) -> void: Save.set_setting("rival_speed", %Speed.get_item_text(i)))
 	refresh()
 
 
@@ -61,8 +65,7 @@ func refresh() -> void:
 		_chosen = "mossfire"
 	_sure_to_replace = false
 	%Start.text = "Start battle"
-	# A gauntlet match has its own button to continue it.
-	%Continue.visible = unfinished and not unfinished_gauntlet
+	%Continue.visible = unfinished
 	%Start.theme_type_variation = &"" if %Continue.visible else &"Primary"
 	_show_gauntlet()
 

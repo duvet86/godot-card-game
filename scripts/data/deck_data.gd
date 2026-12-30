@@ -41,6 +41,15 @@ func final_forms() -> Array[String]:
 	return out
 
 
+## Up to `count` creatures to show for this deck, furthest evolved first.
+func champions(count := 4) -> Array[String]:
+	var ids := final_forms()
+	var out: Array[String] = []
+	for form in [3, 2, 1]:
+		out.append_array(ids.filter(func(card_id: String) -> bool: return Cards.find(card_id).form == form))
+	return out.slice(0, count)
+
+
 ## Everything that stops this deck being played. Empty means it's legal.
 func problems() -> PackedStringArray:
 	var out: PackedStringArray = []
