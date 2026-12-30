@@ -73,3 +73,15 @@ func explanation() -> String:
 		if word in text:
 			parts.append(MoveData.TERMS[word])
 	return "\n".join(parts)
+
+
+## Cost, health and moves, for tooltips where the card itself isn't shown.
+func facts() -> String:
+	if not is_creature():
+		return "Costs %d. %s" % [cost, text]
+	var lines: PackedStringArray = ["%s, costs %d, %d HP" % [element_name(), cost, health]]
+	if evolves_from:
+		lines.append("Evolves from " + Cards.find(evolves_from).name)
+	for move in moves:
+		lines.append(("%s (%d spark): %d damage. %s" % [move.name, move.cost, move.damage, move.summary()]).strip_edges())
+	return "\n".join(lines)

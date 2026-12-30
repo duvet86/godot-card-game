@@ -41,6 +41,17 @@ func final_forms() -> Array[String]:
 	return out
 
 
+## The whole evolution line of every creature here, including forms the deck doesn't have.
+func evolution_lines() -> Array[Array]:
+	var lines := Cards.evolution_lines()
+	var out: Array[Array] = []
+	for card_id: String in cards:
+		for line in lines:
+			if card_id in line and line not in out:
+				out.append(line)
+	return out
+
+
 ## Up to `count` creatures to show for this deck, furthest evolved first.
 func champions(count := 4) -> Array[String]:
 	var ids := final_forms()

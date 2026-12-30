@@ -121,7 +121,7 @@ func _show_deck() -> void:
 			continue
 		var button := Button.new()
 		button.text = "%s x%d" % [card.name, _run.cards[card.id]]
-		button.tooltip_text = _describe(card)
+		button.tooltip_text = card.facts()
 		button.toggle_mode = true
 		button.button_group = group
 		button.disabled = not _run.can_swap(_added, card.id) if _added else true
@@ -130,17 +130,6 @@ func _show_deck() -> void:
 			_removed = card.id
 			_update_next())
 		%Deck.add_child(button)
-
-
-func _describe(card: CardData) -> String:
-	if not card.is_creature():
-		return "Costs %d. %s" % [card.cost, card.text]
-	var lines: PackedStringArray = ["%s, costs %d, %d HP" % [card.element_name(), card.cost, card.health]]
-	if card.evolves_from:
-		lines.append("Evolves from " + Cards.find(card.evolves_from).name)
-	for move in card.moves:
-		lines.append(("%s (%d spark): %d damage. %s" % [move.name, move.cost, move.damage, move.summary()]).strip_edges())
-	return "\n".join(lines)
 
 
 func _update_next() -> void:

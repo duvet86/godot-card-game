@@ -13,7 +13,7 @@ const SPACING := 2.95
 
 ## Spreads the creatures out evenly. Otherwise three stand close together, smallest first.
 @export var wide := false
-## Ids of the cards to show side by side: one or three, or up to four in a wide showcase.
+## Ids of the cards to show side by side: up to three, or up to four in a wide showcase.
 @export var card_ids: Array[String] = []
 
 var _spin := -0.4
@@ -37,6 +37,8 @@ func show_cards(ids: Array[String]) -> void:
 		stand.card = Cards.find(ids[i])
 		if wide:
 			stand.position.x = (i - (ids.size() - 1) / 2.0) * SPACING
+		elif ids.size() == 2:
+			stand.position.x = [-1.3, 1.1][i]
 		elif ids.size() == 3:
 			stand.position.x = [-1.9, -0.35, 1.6][i]
 		tallest = maxf(tallest, stand.card.form)

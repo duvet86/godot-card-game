@@ -7,6 +7,7 @@ signal gauntlet_requested(deck: DeckData)
 signal gauntlet_abandoned
 
 const DECK_BUTTON := preload("res://scenes/ui/deck_button.tscn")
+const EVOLUTION_LINE := preload("res://scenes/ui/evolution_line.tscn")
 
 ## The gauntlet being played, or null.
 var run: Gauntlet
@@ -52,7 +53,8 @@ func refresh() -> void:
 		button.button_group = group
 		button.pressed.connect(func() -> void:
 			_chosen = deck.id
-			Save.set_setting("deck", deck.id))
+			Save.set_setting("deck", deck.id)
+			_show_evolutions(deck))
 		if deck.id == _chosen and legal:
 			button.button_pressed = true
 			known = true
@@ -63,11 +65,30 @@ func refresh() -> void:
 				%RivalDeck.select(%RivalDeck.item_count - 1)
 	if not known:
 		_chosen = "mossfire"
+	_show_evolutions(_find_deck(_chosen))
 	_sure_to_replace = false
 	%Start.text = "Start battle"
 	%Continue.visible = unfinished
 	%Start.theme_type_variation = &"" if %Continue.visible else &"Primary"
 	_show_gauntlet()
+
+
+## The deck's evolution lines, with the first one in the 3D scene.
+func _show_evolutions(deck: DeckData) -> void:
+	%LinesTitle.text = "%s's evolutions" % deck.name
+	for child in %Lines.get_children():
+		%Lines.remove_child(child)
+		child.queue_free()
+	var group := ButtonGroup.new()
+	for line in deck.evolution_lines():
+		var button: EvolutionLine = EVOLUTION_LINE.instantiate()
+		%Lines.add_child(button)
+		button.show_line(line, deck.cards)
+		button.button_group = group
+		button.pressed.connect(func() -> void: %Showcase.show_cards(button.owned))
+		if button.get_index() == 0:
+			button.button_pressed = true
+			%Showcase.show_cards(button.owned)
 
 
 func _show_gauntlet() -> void:

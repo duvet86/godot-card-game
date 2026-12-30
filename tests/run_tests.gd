@@ -506,6 +506,27 @@ func test_deck_final_forms() -> void:
 	expect(deck.champions(), ["geodrake", "thistlemaw", "grittle", "kitelet"], "the furthest evolved are shown, four at most")
 
 
+func test_deck_evolution_lines() -> void:
+	expect(Cards.starters.mossfire.evolution_lines(), [["stumplet", "fernarch", "eldergrove"],
+			["burrlo", "thistlemaw", "briarmaw"], ["grittle", "stokejaw", "forgemaw"], ["sootle", "kilnmoth", "ashmantle"]],
+			"lines run from first form to last, in the deck's order")
+	for id in Cards.starters:
+		expect(Cards.starters[id].evolution_lines().size(), 4, "%s has four lines" % id)
+	var deck := DeckData.new()
+	expect(deck.evolution_lines(), [], "an empty deck has no lines")
+	deck.cards = {"broth": 1, "forgemaw": 1, "burrlo": 3, "grittle": 3}
+	expect(deck.evolution_lines(), [["grittle", "stokejaw", "forgemaw"], ["burrlo", "thistlemaw", "briarmaw"]],
+			"a line is whole, and listed once, even if the deck lacks some of it")
+
+
+func test_evolution_line_button() -> void:
+	var button: EvolutionLine = load("res://scenes/ui/evolution_line.tscn").instantiate()
+	add_child(button)
+	button.show_line(["grittle", "stokejaw", "forgemaw"], {"grittle": 3, "forgemaw": 1})
+	expect(button.owned, ["grittle", "forgemaw"], "only creatures in the deck are shown in 3D")
+	button.free()
+
+
 func test_gauntlet_run() -> void:
 	var run := Gauntlet.create(Cards.starters.mossfire, 3)
 	var rivals := run.rivals.duplicate()

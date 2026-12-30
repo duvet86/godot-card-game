@@ -23,6 +23,22 @@ func find(id: String) -> CardData:
 	return all.get(id)
 
 
+## Every line of creatures that evolve into each other, as ids from first form to last.
+func evolution_lines() -> Array[Array]:
+	var evolving := {}
+	for card: CardData in all.values():
+		evolving[card.evolves_from] = true
+	var out: Array[Array] = []
+	for card: CardData in all.values():
+		if not card.is_creature() or evolving.has(card.id):
+			continue
+		var line := [card.id]
+		while find(line[0]).evolves_from:
+			line.push_front(find(line[0]).evolves_from)
+		out.append(line)
+	return out
+
+
 ## All cards, grouped by kind and element, first forms before later ones.
 func sorted() -> Array[CardData]:
 	var out: Array[CardData] = []
