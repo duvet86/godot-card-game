@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/battle.gd" id="1_4k1nj"]
 [ext_resource type="PackedScene" path="res://scenes/ui/zone.tscn" id="2_f4pi3"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/ui/status_bar.gd" id="5_66ngm"]
 [ext_resource type="PackedScene" path="res://scenes/ui/reveal.tscn" id="6_03edq"]
 [ext_resource type="Script" path="res://scripts/ui/reveal.gd" id="7_22uqi"]
+[ext_resource type="PackedScene" path="res://scenes/ui/details.tscn" id="8_dt1ls"]
 
 [node name="Battle" type="Control"]
 layout_mode = 3
@@ -227,6 +228,11 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("7_22uqi")
+
+[node name="Details" parent="." instance=ExtResource("8_dt1ls")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
 
 [node name="Result" type="ColorRect" parent="."]
 unique_name_in_owner = true

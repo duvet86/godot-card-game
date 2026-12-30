@@ -526,6 +526,51 @@ func test_cards_explain_their_effects() -> void:
 	expect(Cards.find("kettle").explanation(), "", "nothing to explain on a plain card")
 
 
+func test_details_describe_every_card() -> void:
+	for card: CardData in Cards.all.values():
+		var text := Details.card_text(card)
+		if not card.is_creature():
+			expect(card.text in text and (card.explanation() == "" or card.explanation() in text), true, "%s shows its text and terms" % card.id)
+			continue
+		expect("%d HP" % card.health in text and card.element_name() in text, true, "%s shows its facts" % card.id)
+		for move in card.moves:
+			expect(move.name in text and (move.summary() == "" or move.summary() in text), true, "%s shows %s" % [card.id, move.name])
+			for sentence in move.explanation("\n").split("\n", false):
+				expect(text.count(sentence), 1, "%s explains %s once" % [card.id, move.name])
+		if card.evolves_from:
+			expect(Cards.find(card.evolves_from).name + " > " in text, true, "%s shows what it evolves from" % card.id)
+
+
+func test_details_of_a_creature() -> void:
+	var kith := creature("sootle", {damage = 1, burn = 2, shield = 1, boost = 2, rooted = true, guarding = true, power = CardData.Effect.THORNS})
+	expect(Details.states(kith).map(func(s: Dictionary) -> String: return s.name),
+			["Guarding", "Thorn Coat", "Infused +2", "Shield 1", "Burn 2", "Rooted"], "every state is listed")
+	var text := Details.creature_text(kith, creature("stumplet"))
+	expect("%d of %d HP" % [kith.health_left(), kith.card.health] in text, true, "health left")
+	var move := kith.card.moves[0]
+	expect("%d damage now, usually %d" % [move.damage + 4, move.damage] in text, true, "damage against the creature it faces")
+
+
+func test_tips_about_cards() -> void:
+	var evolved := ""
+	for card: CardData in Cards.all.values():
+		if card.evolves_from == "sootle":
+			evolved = card.id
+	var m := board([creature("sootle")], [null, creature("stumplet")], [evolved, "tunnelgar", "fangs", "ward", "kettle", "spikepit", "sootle"])
+	m.turn = 3
+	expect("evolve it" in Tips.about_card(m, 0), true, "how to evolve")
+	expect("evolve it into " + Cards.find(evolved).name in Tips.about_creature(m, 0, 0), true, "a creature says what it can evolve into")
+	var stuck := Tips.about_card(m, 1)
+	expect("evolves from" in stuck and "infuse" in stuck, true, "why it's stuck, and that it can infuse")
+	expect("your creatures" in Tips.about_card(m, 2), true, "where a power goes")
+	expect("rival's creatures" in Tips.about_card(m, 4), true, "where a charm for enemies goes")
+	expect("facing " + Cards.find("stumplet").name in Tips.about_card(m, 6), true, "a lane where it's strong")
+	m.players[0].spark = 0
+	expect("spark" in Tips.about_card(m, 2), true, "too expensive")
+	m.active = 1
+	expect(Tips.about_card(m, 0), "", "nothing to do on the rival's turn")
+
+
 ## The effect the player would be told about, or "".
 func effect_tip(m: MatchState, learned: Array = []) -> String:
 	return Tips.effect_tip(m, m.legal_actions(), learned).get("id", "")

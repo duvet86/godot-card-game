@@ -16,6 +16,8 @@ const CARD_WIDTH := 164.0
 const SPEEDS := {Slow = 2.2, Normal = 1.3, Fast = 0.65}
 ## Extra seconds to read a card that has just been held up.
 const READING := 1.0
+## Seconds the mouse rests on a card before its details appear.
+const HOVER := 0.25
 const UNDOABLE := ["play", "evolve", "shift", "set", "guard", "infuse"]
 
 var arena: Arena
@@ -39,6 +41,11 @@ var _undo: MatchState
 var _announced_turn := 0
 var _shown_hand: Array[String] = []
 var _banner: Tween
+## What the mouse is over, from _find_hovered(), and for how long.
+var _hovered := []
+var _hover_time := 0.0
+## A finger leaves the mouse where it last tapped, which isn't hovering.
+var _touching := false
 
 @onready var _zones: Array[Node] = %Zones.get_children()
 
@@ -75,6 +82,27 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("ui_cancel") and (_selected != -1 or _moving != -1):
 		_select(-1)
 		get_viewport().set_input_as_handled()
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouse:
+		_touching = event.device == InputEvent.DEVICE_ID_EMULATION
+
+
+func _process(delta: float) -> void:
+	var hovered := _find_hovered()
+	if hovered.is_empty():
+		_hovered = []
+		_hover_time = 0.0
+		%Details.hide()
+		return
+	_hover_time += delta
+	if _hover_time < HOVER:
+		return
+	if hovered != _hovered or not %Details.visible:
+		_hovered = hovered
+		_show_details()
+	_place_details()
 
 
 func in_progress() -> bool:
@@ -252,12 +280,6 @@ func _action_for(side: int, lane: int, index: int) -> Dictionary:
 	return {}
 
 
-## Whether giving this card up is the only thing it can be used for.
-func _only_infuses(index: int, actions: Array[Dictionary]) -> bool:
-	var uses := actions.filter(func(a: Dictionary) -> bool: return a.get("hand", -1) == index)
-	return not uses.is_empty() and uses.all(func(a: Dictionary) -> bool: return a.type == "infuse")
-
-
 ## The action for a charm that needs no target, or {}.
 func _free_action(index: int) -> Dictionary:
 	var action := {type = "charm", hand = index}
@@ -270,25 +292,6 @@ func _can_drop_anywhere(_at: Vector2, data: Variant) -> bool:
 
 func _drop_anywhere(_at: Vector2, data: Variant) -> void:
 	act(_free_action(data.hand))
-
-
-## Why a card can't be used now: [badge, full sentence].
-func _blocked_by(card: CardData) -> PackedStringArray:
-	var me := state.players[YOU]
-	if card.evolves_from:
-		var base := Cards.find(card.evolves_from).name
-		var waiting := me.lanes.filter(func(k: Kith) -> bool: return k != null and k.card.id == card.evolves_from)
-		if waiting.is_empty():
-			return ["Needs " + base, "%s evolves from %s, so get a %s into a lane first." % [card.name, base, base]]
-		if waiting.all(func(k: Kith) -> bool: return k.played_turn == state.turn or k.evolved_turn == state.turn):
-			return ["Next turn", "Your %s can evolve from next turn." % base]
-	if card.cost > me.spark:
-		return ["Costs %d" % card.cost, "%s costs %d spark and you have %d. Spark refills every turn." % [card.name, card.cost, me.spark]]
-	if card.kind == CardData.Kind.TRAP:
-		return ["Lanes set", "Each lane can hold one trap, and yours are all set."]
-	if card.form == 1:
-		return ["Lanes full", "Your three lanes are full."]
-	return ["No use yet", "Nothing for %s to do right now. %s" % [card.name, card.text]]
 
 
 # ---------- Hints and previews ----------
@@ -307,10 +310,10 @@ func _hint(actions: Array[Dictionary], tip: Dictionary) -> String:
 		return "Play a bright card or choose an attack." if actions.size() > 1 else "Nothing left to do this turn."
 	var card := Cards.find(state.players[YOU].hand[_selected])
 	if not actions.any(func(a: Dictionary) -> bool: return a.get("hand", -1) == _selected):
-		return _blocked_by(card)[1]
-	if _only_infuses(_selected, actions):
+		return Tips.blocked_by(state, card)[1]
+	if Tips.only_infuses(_selected, actions):
 		return "%s Or infuse a glowing creature for %d spark: you give up this card, and its next attack does %d more damage." % [
-				_blocked_by(card)[1], MatchState.INFUSE_COST, MatchState.INFUSE_DAMAGE]
+				Tips.blocked_by(state, card)[1], MatchState.INFUSE_COST, MatchState.INFUSE_DAMAGE]
 	match card.kind:
 		CardData.Kind.TRAP:
 			return "Choose a lane to hide %s in. When your rival attacks there: %s" % [card.name, card.text]
@@ -380,6 +383,51 @@ func _describe_creature(side: int, lane: int) -> void:
 	refresh()
 
 
+# ---------- Details of the card under the mouse ----------
+
+## ["hand", index], ["creature", side, lane], ["trap", side, lane], or [] for nothing to describe.
+func _find_hovered() -> Array:
+	if state == null or _touching or not is_visible_in_tree() or get_viewport().gui_is_dragging():
+		return []
+	var control := get_viewport().gui_get_hovered_control()
+	var on_trap := control != null and control.theme_type_variation == &"TagTrap"
+	while control and control != self:
+		if control is CardView and control.get_parent() == %Hand:
+			return ["hand", control.hand_index] if control.hand_index != _selected else []
+		if control is Zone:
+			var player := state.players[control.side]
+			if control.is_target():
+				return []
+			if player.traps[control.lane] and (on_trap or player.lanes[control.lane] == null):
+				return ["trap", control.side, control.lane]
+			return ["creature", control.side, control.lane] if player.lanes[control.lane] else []
+		control = control.get_parent() as Control
+	return []
+
+
+func _show_details() -> void:
+	match _hovered[0]:
+		"hand":
+			%Details.show_card(Cards.find(state.players[YOU].hand[_hovered[1]]), Tips.about_card(state, _hovered[1]))
+		"creature":
+			var side: int = _hovered[1]
+			var lane: int = _hovered[2]
+			%Details.show_creature(state.players[side].lanes[lane], state.players[1 - side].lanes[lane], Tips.about_creature(state, side, lane))
+		"trap" when _hovered[1] == RIVAL:
+			%Details.show_secret_trap()
+		"trap":
+			%Details.show_card(Cards.find(state.players[YOU].traps[_hovered[2]]), "It springs when your rival attacks in this lane.")
+	%Details.show()
+
+
+## Between the status bar and the hint bar, so neither is ever covered.
+func _place_details() -> void:
+	var room := Rect2(8.0, 52.0, size.x - 16.0, %Prompt.position.y - 58.0)
+	var in_hand: bool = _hovered[0] == "hand"
+	var target: Control = %Hand.get_child(_hovered[1]) if in_hand else _zone(_hovered[1], _hovered[2])
+	%Details.place(target.get_global_rect(), room, in_hand)
+
+
 # ---------- Drawing the screen ----------
 
 func _zone(side: int, lane: int) -> Zone:
@@ -439,6 +487,8 @@ func refresh() -> void:
 	_show_log()
 	_play_music()
 	_place_zones()
+	# Whatever the mouse is over may have changed, so describe it again.
+	_hovered = []
 	if state.winner != -1 and not %Result.visible:
 		_show_result()
 	elif in_progress() and _announced_turn != state.turn:
@@ -457,6 +507,7 @@ func _show_hand(actions: Array[Dictionary], yours: bool) -> void:
 			var view: CardView = CARD_VIEW.instantiate()
 			%Hand.add_child(view)
 			view.show_card(Cards.find(hand[i]))
+			view.tooltip_text = "" # The details panel says more.
 			view.hand_index = i
 			view.pressed.connect(func() -> void:
 				Sound.play("pick")
@@ -466,8 +517,8 @@ func _show_hand(actions: Array[Dictionary], yours: bool) -> void:
 		var ready := actions.any(func(a: Dictionary) -> bool: return a.get("hand", -1) == view.hand_index)
 		var badge := ""
 		if yours and not ready:
-			badge = _blocked_by(view.card)[0]
-		elif _only_infuses(view.hand_index, actions):
+			badge = Tips.blocked_by(state, view.card)[0]
+		elif Tips.only_infuses(view.hand_index, actions):
 			badge = "Infuse"
 		view.set_state(ready, view.hand_index == _selected, badge)
 	_fit_hand()

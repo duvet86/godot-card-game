@@ -78,6 +78,11 @@ func show_target(action: Dictionary) -> void:
 				shift = "Swap with %s" % _kith.card.name if _kith else "Move here"}[action.type]
 
 
+## Whether this is one of the places to choose from right now.
+func is_target() -> bool:
+	return %Target.visible
+
+
 func show_moving(moving: bool) -> void:
 	%Move.text = "Cancel" if moving else "Move"
 
@@ -103,14 +108,8 @@ func refresh(m: MatchState, actions: Array[Dictionary]) -> void:
 	if kith == null:
 		return
 
-	if kith.guarding: _tag("Guarding", &"TagBright", "Takes half damage, and costs no health if knocked out.")
-	if kith.power:
-		var card := Cards.with_power(kith.power)
-		_tag(card.name, &"TagBright", card.text)
-	if kith.boost: _tag("Infused +%d" % kith.boost, &"TagHot", "Its next attack does %d more damage." % kith.boost)
-	if kith.shield: _tag("Shield %d" % kith.shield, &"Tag", MoveData.TERMS.Shield)
-	if kith.burn: _tag("Burn %d" % kith.burn, &"TagHot", MoveData.TERMS.Burn)
-	if kith.rooted: _tag("Rooted", &"Tag", MoveData.TERMS.Root)
+	for state in Details.states(kith):
+		_tag(state.name, state.tag)
 	if yours and your_turn:
 		if kith.played_turn == m.turn: _tag("Attacks next turn")
 		elif kith.attacked_turn == m.turn and not kith.guarding: _tag("Attacked")
@@ -120,7 +119,6 @@ func refresh(m: MatchState, actions: Array[Dictionary]) -> void:
 	paper.bg_color = kith.card.color()
 	%Panel.add_theme_stylebox_override("panel", paper)
 	%Name.text = kith.card.name
-	%Panel.tooltip_text = kith.card.explanation()
 	%HealthText.text = "%d/%d" % [kith.health_left(), kith.card.health]
 	%Health.max_value = kith.card.health
 	%Health.value = kith.health_left()
@@ -138,6 +136,7 @@ func refresh(m: MatchState, actions: Array[Dictionary]) -> void:
 		_moves[i].focus_mode = FOCUS_ALL if allowed else FOCUS_NONE
 		_moves[i].show_move(move, damage, foe != null and damage > move.damage, knockout,
 				yours and your_turn and move.cost > m.players[0].spark)
+		_moves[i].tooltip_text = "" # The details panel says more.
 
 
 func _clear_tags() -> void:
@@ -145,11 +144,9 @@ func _clear_tags() -> void:
 		child.queue_free()
 
 
-func _tag(text: String, variation := &"Tag", meaning := "") -> void:
+func _tag(text: String, variation := &"Tag") -> void:
 	var label := Label.new()
 	label.text = text
 	label.theme_type_variation = variation
-	if meaning:
-		label.tooltip_text = meaning
-		label.mouse_filter = MOUSE_FILTER_PASS
+	label.mouse_filter = MOUSE_FILTER_PASS
 	%Tags.add_child(label)
