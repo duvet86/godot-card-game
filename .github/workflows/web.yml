@@ -1,0 +1,79 @@
+# Tests the game, builds the browser version and publishes it to GitHub Pages.
+# Runs on every push to main, or from the Actions tab.
+name: Web version
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  RELEASE: https://github.com/godotengine/godot/releases/download/4.8-stable
+  GODOT_SHA: 3b56f9fe8f0ea24c9af9ed820d6f7897664aef4aa0fba5fa8cfc2ed6022782bba1a7a1ca69b940e680b0e942b3e154c651db1609c9eb9c96f31f2fad8352193b
+  TEMPLATES_SHA: 1a9f118018565249d83751c9278940b08c1c00bf5c02951a55741a122cefed497fe7178832ec3818b3887f7adab03b0e4f07b0526080325292d2a08679f7e307
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/cache@v6
+        id: godot
+        with:
+          path: ~/godot
+          key: godot-4.8-stable-web
+
+      - name: Get Godot and its web template
+        if: steps.godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot && cd "$RUNNER_TEMP"
+          curl -sSL --fail --retry 3 -o godot.zip "$RELEASE/Godot_v4.8-stable_linux.x86_64.zip"
+          curl -sSL --fail --retry 3 -o templates.zip "$RELEASE/Godot_v4.8-stable_export_templates.tpz"
+          echo "$GODOT_SHA  godot.zip" | sha512sum -c -
+          echo "$TEMPLATES_SHA  templates.zip" | sha512sum -c -
+          unzip -q -j godot.zip -d ~/godot
+          unzip -q -j templates.zip templates/web_nothreads_release.zip templates/version.txt -d ~/godot
+
+      - name: Import the project
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates/4.8.stable
+          cp ~/godot/web_nothreads_release.zip ~/godot/version.txt ~/.local/share/godot/export_templates/4.8.stable/
+          ln -s ~/godot/Godot_v4.8-stable_linux.x86_64 ~/godot-bin
+          timeout 300 ~/godot-bin --headless --path . --import
+
+      - name: Test
+        run: |
+          set -o pipefail
+          timeout 120 ~/godot-bin --headless --path . res://tests/run_tests.tscn 2>&1 | tee tests.log
+          ! grep "SCRIPT ERROR" tests.log
+
+      - name: Build
+        run: |
+          mkdir -p build/web
+          timeout 300 ~/godot-bin --headless --path . --export-release Web
+          test -s build/web/index.wasm && test -s build/web/index.pck
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/web
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: pages

@@ -16,7 +16,7 @@ GODOT=/e/Godot/Godot_v4.8-stable_win64_console.exe
 "$GODOT" --headless --path . res://tests/run_tests.tscn        # run all tests; exit code 1 on failure
 ```
 
-There is no separate build or lint step.
+There is no lint step. The browser version is built with `--headless --path . --export-release Web` into `build/web` (ignored by git). A push to `main` runs the tests and publishes it to GitHub Pages through `.github/workflows/web.yml`, which pins the Godot version and its checksums. The web build has no threads, so long work in one frame freezes the page.
 
 Tests are plain `test_*` methods in `tests/run_tests.gd`, found by name and run in one go; there is no filter for a single test. Use `board()` and `creature()` to set up a position and `expect(actual, wanted, what)` to check it.
 

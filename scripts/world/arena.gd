@@ -53,6 +53,34 @@ func screen_position(side: int, lane: int) -> Vector2:
 	return camera.unproject_position(pad(side, lane).global_position)
 
 
+## Draws one of everything that appears during a match, for two frames. A browser prepares each
+## kind of material the first time it's drawn, which would otherwise freeze the first match.
+func warm_up() -> void:
+	var was_visible := visible
+	show()
+	var things: Array[Node3D] = [CREATURE.instantiate()]
+	add_child(things[0])
+	(things[0] as Creature).model.card = Cards.find("grittle")
+	for part: String in ["bubble", "vines", "fire", "wall"]:
+		(things[0].get(part) as Node3D).show()
+	for effect: Node3D in [%Burst, %Beam, %Ring]:
+		var copy: Node3D = effect.duplicate()
+		add_child(copy)
+		copy.show()
+		things.append(copy)
+	(things[1] as CPUParticles3D).emitting = true
+	var trap: Node3D = pad(0, 0).get_node("Trap")
+	var had_trap := trap.visible
+	trap.show()
+	for i in 2:
+		await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+	trap.visible = had_trap
+	for thing in things:
+		thing.queue_free()
+	visible = was_visible
+
+
 func clear() -> void:
 	for creature: Creature in _creatures.values():
 		creature.queue_free()

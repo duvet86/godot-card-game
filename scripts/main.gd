@@ -45,6 +45,8 @@ func _ready() -> void:
 	%Effects.drag_ended.connect(func(_changed: bool) -> void: Sound.play("hit_light"))
 	%Mute.toggled.connect(Sound.set_muted)
 	show_screen("home")
+	if OS.has_feature("web"):
+		%Arena.warm_up()
 
 
 func show_screen(id: String) -> void:

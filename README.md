@@ -10,6 +10,12 @@ An original creature card game: evolve fierce spirits, build a 30-card deck, set
 
 Newer versions of Godot may offer to update the project. That is fine; keep a copy first if you have made changes.
 
+## Play it in a browser
+
+Every push to `main` is tested, built and published to <https://duvet86.github.io/godot-card-game/> by `.github/workflows/web.yml`. If a test fails, the published game stays as it was.
+
+To build it yourself, install Godot's export templates (**Editor > Manage Export Templates**) and use the **Web** preset under **Project > Export**. Browsers won't run it straight from the folder; it needs a web server, such as `python -m http.server` in `build/web`.
+
 ## Where things are
 
 | Folder | What's in it |
