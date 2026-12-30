@@ -6,9 +6,10 @@ extends Node3D
 const IMPACT := 0.26
 const CREATURE := preload("res://scenes/creature.tscn")
 const EMPTY_PAD := Color("737a94")
-## Colour of each element effect, here and in the words that float up. Named after its event.
+## Colour of each element effect, and of Infuse and Deep Roots, here and in the words that float up. Named after its event.
 const EFFECT_COLORS: Dictionary[String, Color] = {
 	stoke = Color("ff8a2a"), tend = Color("9be36a"), ram = Color("a6ecff"), drift = Color("d9d2ff"), ebb = Color("4fb4ff"),
+	infuse = Color("ffcf4a"), regrow = Color("9be36a"),
 }
 ## Seconds an attacker needs to get back to its place.
 const RETURN := 0.34
@@ -61,7 +62,7 @@ func warm_up() -> void:
 	var things: Array[Node3D] = [CREATURE.instantiate()]
 	add_child(things[0])
 	(things[0] as Creature).model.card = Cards.find("grittle")
-	for part: String in ["bubble", "vines", "fire", "wall"]:
+	for part: String in ["bubble", "vines", "fire", "wall", "glow"]:
 		(things[0].get(part) as Node3D).show()
 	for effect: Node3D in [%Burst, %Beam, %Ring]:
 		var copy: Node3D = effect.duplicate()
@@ -103,7 +104,7 @@ func sync(m: MatchState) -> void:
 				_burst(_hearths[e.side].position + Vector3.UP * 0.6, Color("ff8a3c"), 14, wait)
 			"trap":
 				_burst(Vector3(pad(e.side, e.lane).global_position.x, 0.3, 0), Color("ffb347"), 22, wait * 0.6)
-			"stoke", "tend", "ram", "drift", "ebb":
+			"stoke", "tend", "ram", "drift", "ebb", "infuse", "regrow":
 				_show_effect(e, wait)
 
 	var present := {}
@@ -172,7 +173,10 @@ func _show_effect(e: Dictionary, wait: float) -> void:
 			_rise(at, Color("ffd75a"), 30, 3.2, wait + 0.08)
 			for i in 2:
 				_ring(at + Vector3.UP * (0.25 + i * 0.7), color, 0.5, 1.9 - i * 0.4, wait + i * 0.1)
-		"tend":
+		"infuse":
+			_rise(at, color, 30, 2.6, wait)
+			_ring(at + Vector3.UP * 0.25, color, 1.9, 0.6, wait)
+		"tend", "regrow":
 			_rise(at, color, 16, 1.3, wait + 0.15)
 			_ring(at + Vector3.UP * 0.25, color, 1.4, 0.7, wait + 0.15)
 		"ram":

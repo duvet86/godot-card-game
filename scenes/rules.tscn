@@ -38,13 +38,17 @@ Set traps face down, one in each lane.
 Attack once with each creature. The free move is always there; the second costs spark.
 Guard with a creature instead of attacking.
 Move one creature to a neighbouring lane, swapping places if someone is there.
+Infuse a creature once: give up a creature card from your hand and pay {infuse_cost} spark, and its next attack does {infuse} more damage. Good for cards you can't play.
 [/ul]
 
 [b]Attacking[/b]
 A creature hits whatever stands opposite. If the lane is empty, half the damage (rounded up) comes off your rival's health. When a creature is knocked out, its owner loses 1 health for a first form, 2 for a second and 3 for a third.
 
+[b]Powers[/b]
+Power charms last. A creature holds one power at a time and keeps it, even when it evolves, until it's knocked out.
+
 [b]Traps[/b]
-A trap springs on the next attack in its lane, even if the lane is empty. Your rival sees that a card is there, but not which one. The attacker's spark is still spent.
+A trap springs on the next attack in its lane, even if the lane is empty. Your rival sees that a card is there, but not which one. The attacker's spark is still spent. Bramble Wall is the exception: it waits for a creature to protect.
 
 [b]Guarding[/b]
 Until your next turn, attacks on a guarding creature do half damage (rounded up), and you lose no health if it is knocked out.

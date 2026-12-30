@@ -67,6 +67,11 @@ static func effect_tip(state: MatchState, actions: Array[Dictionary], learned: A
 	return {}
 
 
+## Whether this card can't do anything except infuse.
+static func _stuck(hand: int, actions: Array[Dictionary]) -> bool:
+	return not actions.any(func(a: Dictionary) -> bool: return a.get("hand", -1) == hand and a.type != "infuse")
+
+
 ## {id, text} for the most useful tip right now, or {}.
 static func suggest(state: MatchState, actions: Array[Dictionary]) -> Dictionary:
 	if not enabled():
@@ -85,6 +90,8 @@ static func suggest(state: MatchState, actions: Array[Dictionary]) -> Dictionary
 		return effect
 	if can.call("set") and "play" in learned:
 		return {id = "set", text = "Slate-blue cards are traps. Drag one into a lane to set it face down. It springs when your rival attacks there."}
+	if can.call("infuse") and "attack" in learned and actions.any(func(a: Dictionary) -> bool: return a.type == "infuse" and _stuck(a.hand, actions)):
+		return {id = "infuse", text = "A card marked Infuse has no other use now. Drag it onto a creature: for 1 spark, its next attack does %d more damage." % MatchState.INFUSE_DAMAGE}
 	if can.call("guard") and "attack" in learned:
 		return {id = "guard", text = "A creature in danger? Press Guard instead of attacking. It takes half damage until your next turn."}
 	if can.call("shift") and "attack" in learned:

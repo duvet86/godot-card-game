@@ -10,7 +10,12 @@ enum Effect {
 	NONE,
 	HEAL, SHIELD, REFRESH, FETCH, ROOT, ZAP, DRAW, # charms
 	SPIKES, STOP, BURN, TRIP, # traps
+	FANGS, THORNS, BRAND, REGROW, # powers: charms that last
+	WALL, MIRROR, LEECH, # more traps
 }
+
+## Effects that stay on a creature until it's knocked out or gets another one.
+const POWERS: Array[Effect] = [Effect.FANGS, Effect.THORNS, Effect.BRAND, Effect.REGROW]
 
 ## Each element is strong against the one it maps to.
 const BEATS := {
@@ -51,6 +56,10 @@ var id := ""
 
 func is_creature() -> bool:
 	return kind == Kind.CREATURE
+
+
+func is_power() -> bool:
+	return effect in POWERS
 
 
 func element_name() -> String:

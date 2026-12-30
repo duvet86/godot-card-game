@@ -16,7 +16,7 @@ const CARD_WIDTH := 164.0
 const SPEEDS := {Slow = 2.2, Normal = 1.3, Fast = 0.65}
 ## Extra seconds to read a card that has just been held up.
 const READING := 1.0
-const UNDOABLE := ["play", "evolve", "shift", "set", "guard"]
+const UNDOABLE := ["play", "evolve", "shift", "set", "guard", "infuse"]
 
 var arena: Arena
 var state: MatchState
@@ -245,10 +245,17 @@ func _action_for(side: int, lane: int, index: int) -> Dictionary:
 	var card := Cards.find(state.players[YOU].hand[index])
 	if side != (RIVAL if card.target == CardData.Target.ENEMY else YOU):
 		return {}
+	# Evolving comes before infusing in this list, so the right creature evolves.
 	for action in state.legal_actions():
 		if action.get("hand", -1) == index and action.get("lane", -1) == lane:
 			return action
 	return {}
+
+
+## Whether giving this card up is the only thing it can be used for.
+func _only_infuses(index: int, actions: Array[Dictionary]) -> bool:
+	var uses := actions.filter(func(a: Dictionary) -> bool: return a.get("hand", -1) == index)
+	return not uses.is_empty() and uses.all(func(a: Dictionary) -> bool: return a.type == "infuse")
 
 
 ## The action for a charm that needs no target, or {}.
@@ -301,12 +308,17 @@ func _hint(actions: Array[Dictionary], tip: Dictionary) -> String:
 	var card := Cards.find(state.players[YOU].hand[_selected])
 	if not actions.any(func(a: Dictionary) -> bool: return a.get("hand", -1) == _selected):
 		return _blocked_by(card)[1]
+	if _only_infuses(_selected, actions):
+		return "%s Or infuse a glowing creature for %d spark: you give up this card, and its next attack does %d more damage." % [
+				_blocked_by(card)[1], MatchState.INFUSE_COST, MatchState.INFUSE_DAMAGE]
 	match card.kind:
 		CardData.Kind.TRAP:
 			return "Choose a lane to hide %s in. When your rival attacks there: %s" % [card.name, card.text]
 		CardData.Kind.CHARM:
 			return "%s: %s%s" % [card.name, card.text, "" if card.target == CardData.Target.NONE else " Choose a glowing lane."]
 	var where := "Choose the glowing %s to evolve." % Cards.find(card.evolves_from).name if card.evolves_from else "Choose a glowing lane."
+	if actions.any(func(a: Dictionary) -> bool: return a.type == "infuse" and a.hand == _selected):
+		where += " On another creature, it's given up to infuse it."
 	return "%s %s" % [where, card.moves[1].explanation()]
 
 
@@ -337,6 +349,10 @@ func _preview(lane: int, index: int) -> void:
 			reasons.append("it's burning")
 		if move.ram and kith.shield:
 			reasons.append("it adds its Shield")
+		if kith.boost:
+			reasons.append("it's infused")
+		if kith.power == CardData.Effect.FANGS:
+			reasons.append("it has %s" % Cards.with_power(kith.power).name)
 		why = " (+%d because %s)" % [damage - move.damage, " and ".join(reasons)]
 	var ending := ""
 	if knockout:
@@ -448,7 +464,12 @@ func _show_hand(actions: Array[Dictionary], yours: bool) -> void:
 			view.drag_started.connect(func() -> void: _select.call_deferred(i))
 	for view: CardView in %Hand.get_children():
 		var ready := actions.any(func(a: Dictionary) -> bool: return a.get("hand", -1) == view.hand_index)
-		view.set_state(ready, view.hand_index == _selected, _blocked_by(view.card)[0] if yours and not ready else "")
+		var badge := ""
+		if yours and not ready:
+			badge = _blocked_by(view.card)[0]
+		elif _only_infuses(view.hand_index, actions):
+			badge = "Infuse"
+		view.set_state(ready, view.hand_index == _selected, badge)
 	_fit_hand()
 
 
@@ -518,6 +539,10 @@ func _show_events() -> void:
 				# Above the number for the damage, which is in the middle.
 				var delay := impact + (Arena.RETURN if e.type == "drift" else 0.0)
 				_float(e.type.capitalize() + "!", _middle(e) + Vector2(0, -38), delay, e.type)
+			"infuse":
+				_float("Infused", _middle(e), 0.0, "infuse")
+			"regrow":
+				_float("+%d" % e.amount, _middle(e), 0.15, "regrow")
 			"tend":
 				_float("+%d" % e.amount, _middle(e), impact + 0.15, "tend")
 			"health":

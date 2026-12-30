@@ -104,6 +104,8 @@ func play_events(events: Array[Dictionary], impact: float) -> void:
 				play("attack_%s%s" % [element, "_strong" if e.move == 1 else ""])
 			"trap": play("trap", impact * 0.6)
 			"charm": play("charm")
+			"infuse": play("charm", 0.0, 1.35)
+			"regrow": play("effect_tend", 0.15)
 			"evolve": play("evolve_final" if Cards.find(e.card).form == 3 else "evolve")
 			"ko": play("knockout", impact + 0.12)
 			"hit":

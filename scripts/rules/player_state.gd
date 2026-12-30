@@ -8,6 +8,8 @@ var spark := 0
 var spark_cap := 0
 var fatigue := 0
 var shifted := false
+## Whether it has used Infuse this turn.
+var infused := false
 ## Spark it goes without on its next turn.
 var ebbed := 0
 var deck: Array[String] = []
@@ -26,6 +28,7 @@ func copy() -> PlayerState:
 	p.spark_cap = spark_cap
 	p.fatigue = fatigue
 	p.shifted = shifted
+	p.infused = infused
 	p.ebbed = ebbed
 	p.deck = deck.duplicate()
 	p.hand = hand.duplicate()

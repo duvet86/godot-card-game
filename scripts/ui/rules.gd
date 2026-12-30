@@ -9,5 +9,5 @@ func _ready() -> void:
 	%Text.text = %Text.text.format({
 		health = MatchState.START_HEALTH, start = MatchState.START_SPARK, most = MatchState.MAX_SPARK,
 		bonus = MatchState.ELEMENT_BONUS, beats = "\n".join(beats), size = DeckData.SIZE,
-		copies = DeckData.MAX_COPIES, firsts = DeckData.MIN_FIRST_FORMS,
+		infuse_cost = MatchState.INFUSE_COST, infuse = MatchState.INFUSE_DAMAGE, copies = DeckData.MAX_COPIES, firsts = DeckData.MIN_FIRST_FORMS,
 	})

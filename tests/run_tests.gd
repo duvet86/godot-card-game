@@ -93,6 +93,84 @@ func test_traps() -> void:
 	expect(m.legal_actions().has({type = "attack", lane = 2, move = 0}), true, "then recovers")
 
 
+func test_infuse() -> void:
+	var m := board([creature("grittle"), creature("tempestral")], [creature("tempestral")], ["forgemaw", "burrlo", "broth"])
+	var infuse := {type = "infuse", hand = 0, lane = 0}
+	expect(m.legal_actions().has({type = "infuse", hand = 2, lane = 0}), false, "only creature cards can be given up")
+	m.apply(infuse)
+	expect([m.players[0].spark, m.players[0].hand, m.players[0].discard], [7, ["burrlo", "broth"], ["forgemaw"]], "costs a card and 1 spark")
+	expect(m.legal_actions().any(func(a: Dictionary) -> bool: return a.type == "infuse"), false, "once a turn")
+	m.apply({type = "attack", lane = 0, move = 0})
+	expect([m.players[1].lanes[0].damage, m.players[0].lanes[0].boost], [3, 0], "adds 2 to one attack")
+	for i in 2: m.apply({type = "end"})
+	expect(m.legal_actions().has(infuse), true, "and again next turn")
+	m = board([creature("grittle", {boost = 2})], [], ["forgemaw"])
+	expect(m.legal_actions().has(infuse), false, "it doesn't add up")
+	m = board([creature("grittle")], [], ["forgemaw"])
+	m.players[0].spark = 0
+	expect(m.legal_actions().has(infuse), false, "needs spark")
+
+
+func test_powers() -> void:
+	var power := CardData.Effect
+	var m := board([creature("grittle")], [], ["fangs", "fangs", "thorncoat"])
+	m.apply({type = "charm", hand = 0, lane = 0})
+	expect(m.players[0].lanes[0].power, power.FANGS, "a charm gives its power")
+	expect(m.legal_actions().has({type = "charm", hand = 0, lane = 0}), false, "the same one twice is no use")
+	m.apply({type = "charm", hand = 1, lane = 0})
+	expect(m.players[0].lanes[0].power, power.THORNS, "a new power replaces the old one")
+	m = board([creature("grittle", {power = power.FANGS})], [creature("tempestral")], ["stokejaw"])
+	m.apply({type = "evolve", hand = 0, lane = 0})
+	expect(m.players[0].lanes[0].power, power.FANGS, "evolving keeps it")
+	m.apply({type = "attack", lane = 0, move = 0})
+	expect(m.players[1].lanes[0].damage, 3, "Sharp Fangs adds 1")
+	m = board([creature("grittle", {power = power.BRAND})], [creature("tempestral")])
+	m.apply({type = "attack", lane = 0, move = 0})
+	expect(m.players[1].lanes[0].burn, 2, "Ember Brand burns")
+	m = board([creature("grittle")], [creature("tempestral", {power = power.THORNS})])
+	m.apply({type = "attack", lane = 0, move = 0})
+	expect([m.players[0].lanes[0].damage, m.players[1].lanes[0].damage], [2, 1], "Thorn Coat hurts the attacker")
+	m = board([creature("grittle", {damage = 5})], [creature("tempestral", {power = power.THORNS})])
+	m.players[0].health = 1
+	m.apply({type = "attack", lane = 0, move = 0})
+	expect(m.winner, 1, "and can end the match")
+	m = board([creature("tempestral", {power = power.REGROW, damage = 5})])
+	m.apply({type = "end"})
+	expect(m.players[0].lanes[0].damage, 5, "Deep Roots waits for its owner's turn")
+	m.apply({type = "end"})
+	expect(m.players[0].lanes[0].damage, 3, "then heals 2")
+
+
+func test_newer_traps() -> void:
+	var m := board([creature("burrlo"), creature("burrlo"), creature("burrlo")], [creature("tempestral"), creature("tempestral")])
+	m.players[1].traps = ["bramblewall", "mirrorpool", "bramblewall"]
+	m.apply({type = "attack", lane = 0, move = 0})
+	expect([m.players[1].lanes[0].damage, m.players[1].lanes[0].shield], [0, 2], "Bramble Wall shields first")
+	m.apply({type = "attack", lane = 1, move = 0})
+	expect([m.players[0].lanes[1].damage, m.players[1].lanes[1].damage], [1, 2], "Mirror Pool sends half back")
+	m.apply({type = "attack", lane = 2, move = 0})
+	expect(m.players[1].traps[2], "bramblewall", "Bramble Wall waits for a creature to protect")
+	m = board([creature("burrlo", {damage = 5})], [creature("tempestral")])
+	m.players[1].traps[0] = "mirrorpool"
+	m.apply({type = "attack", lane = 0, move = 0})
+	expect([m.players[0].lanes[0], m.players[1].lanes[0].damage], [null, 0], "an attacker knocked out by it does nothing")
+	m = board([creature("burrlo")])
+	m.players[1].traps[0] = "sparkleech"
+	m.apply({type = "attack", lane = 0, move = 0})
+	for i in 2: m.apply({type = "end"})
+	expect(m.players[0].spark, m.players[0].spark_cap - 2, "Spark Leech costs the attacker 2 spark")
+
+
+func test_rival_infuses() -> void:
+	for level: Rival.Level in [Rival.Level.SHARP, Rival.Level.HARD]:
+		var m := board([creature("grittle")], [], ["geodrake", "stokejaw"])
+		m.players[1].health = 2
+		m.players[0].deck = ["burrlo", "burrlo"]
+		m.players[0].spark = 1
+		var action := Rival.choose(m, level)
+		expect(action, {type = "infuse", hand = 0, lane = 0}, "%s gives up the card it can't use to win" % Rival.LEVEL_NAMES[level])
+
+
 func test_guarding() -> void:
 	var m := board([creature("burrlo")], [creature("waymarker", {damage = 10, guarding = true})])
 	expect(MatchState.attack_damage(m.players[0].lanes[0], 1, m.players[1].lanes[0]), 2, "damage is halved")
@@ -140,7 +218,7 @@ func test_sharp_rival_is_unchanged() -> void:
 	var taken := []
 	for i in 10:
 		taken.append_array(check_match(i, Rival.Level.SHARP))
-	expect(str(taken).hash(), 3595481662, "Sharp plays as it always has")
+	expect(str(taken).hash(), 2070064483, "Sharp plays as it always has")
 
 
 ## Lets the Hard rival play until its turn is over.

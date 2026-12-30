@@ -7,6 +7,7 @@ const TERMS := {
 	Burn = "Burn hurts at the end of its owner's turn, then fades by 1.",
 	Root = "A rooted creature can't attack or move on its next turn.",
 	Shield = "Shield soaks up damage before health does.",
+	Power = "A creature keeps its power until it's knocked out, even when it evolves. A new power replaces the old one.",
 }
 
 @export var name := ""

@@ -15,6 +15,10 @@ const PLAN_LENGTH := 6
 const TRAP_RISK := 1.2
 ## What it's worth to leave the other side a spark short.
 const EBB_VALUE := 1.2
+## What a power is worth on a creature, apart from what its health adds.
+const POWER_VALUE := 1.5
+## What each point of extra damage is worth while it waits for the next attack.
+const BOOST_VALUE := 0.7
 ## What Hard thinks an unseen card, and an evolution ready for one of its creatures, are worth.
 const CARD_VALUE := 1.2
 const EVOLUTION_VALUE := 2.0
@@ -35,12 +39,12 @@ static func choose(m: MatchState, level := Level.SHARP) -> Dictionary:
 	var options: Array[Dictionary] = []
 	var best := {}
 	var best_gain := 0.05
-	for action in m.legal_actions():
-		if action.type == "end":
-			continue
+	for action in _worth_trying(m):
 		var after := bare.copy()
 		after.apply(action)
 		var gain := _score(after, side) - now
+		if action.type == "infuse":
+			gain = maxf(gain, _best_attack(after, action.lane, side) - now) - _spare_cost(m.players[side], action.hand)
 		# A face-down card makes attacking in that lane a little less tempting.
 		if action.type == "attack" and hidden[action.lane] != "":
 			gain -= TRAP_RISK
@@ -54,6 +58,44 @@ static func choose(m: MatchState, level := Level.SHARP) -> Dictionary:
 	# The relaxed rival often picks something reasonable instead of the best.
 	if level == Level.RELAXED and randf() < 0.5:
 		return options.pick_random()
+	return best
+
+
+## Every legal action, except ending the turn and infusing with any but the least useful card.
+static func _worth_trying(m: MatchState) -> Array[Dictionary]:
+	var me := m.players[m.active]
+	var actions := m.legal_actions()
+	var spare := -1
+	for action in actions:
+		if action.type == "infuse" and (spare == -1 or _spare_cost(me, action.hand) < _spare_cost(me, spare)):
+			spare = action.hand
+	return actions.filter(func(a: Dictionary) -> bool:
+		return a.type != "end" and (a.type != "infuse" or a.hand == spare))
+
+
+## How much would be lost by giving up this creature card. 0 if it's stuck in the hand for good.
+static func _spare_cost(me: PlayerState, index: int) -> float:
+	var card := Cards.find(me.hand[index])
+	if card.form == 1:
+		if me.lanes.has(null):
+			return 3.0
+		return 0.5 if me.hand.any(func(id: String) -> bool: return Cards.find(id).evolves_from == card.id) else 0.0
+	if me.lanes.any(func(k: Kith) -> bool: return k != null and k.card.id == card.evolves_from):
+		return 3.0
+	if me.hand.has(card.evolves_from):
+		return 1.0
+	# It knows what it put in its own deck, though not in what order.
+	return 0.8 if me.deck.has(card.evolves_from) else 0.0
+
+
+## The best score after attacking from this lane.
+static func _best_attack(m: MatchState, lane: int, side: int) -> float:
+	var best := -INF
+	for action in m.legal_actions():
+		if action.type == "attack" and action.lane == lane:
+			var after := m.copy()
+			after.apply(action)
+			best = maxf(best, _score(after, side))
 	return best
 
 
@@ -82,6 +124,7 @@ static func _creature_value(k: Kith) -> float:
 	for move in k.card.moves:
 		strongest = maxi(strongest, move.damage)
 	return 2 + k.health_left() + k.shield * 0.8 + strongest * 1.5 + k.card.form \
+			+ k.boost * BOOST_VALUE + (POWER_VALUE + k.health_left() * 0.2 if k.power else 0.0) \
 			- k.burn * 1.2 - (2.5 if k.rooted else 0.0)
 
 
@@ -131,9 +174,7 @@ static func _plan(m: MatchState) -> Dictionary:
 		var longer: Array[Dictionary] = []
 		for plan in plans:
 			var before: MatchState = plan.state
-			for action in before.legal_actions():
-				if action.type == "end":
-					continue
+			for action in _worth_trying(before):
 				var after := before.copy()
 				after.apply(action)
 				var next := {state = after, first = plan.first if plan.first else action,
@@ -142,6 +183,8 @@ static func _plan(m: MatchState) -> Dictionary:
 					next.trapped = plan.trapped.duplicate()
 					next.trapped[action.lane] = false
 					next.bonus -= TRAP_RISK
+				if action.type == "infuse":
+					next.bonus -= _spare_cost(before.players[side], action.hand)
 				var drew := _forget_drawn_cards(before, after, action, side)
 				next.bonus += drew * CARD_VALUE
 				next.value = _plan_value(after, side) + next.bonus
@@ -179,10 +222,10 @@ static func _describe(m: MatchState, side: int) -> String:
 	var me := m.players[side]
 	var hand := me.hand.duplicate()
 	hand.sort()
-	var parts := [me.spark, me.shifted, hand, me.traps, m.players[1 - side].health, m.players[1 - side].ebbed]
+	var parts := [me.spark, me.shifted, me.infused, hand, me.traps, m.players[1 - side].health, m.players[1 - side].ebbed]
 	for p in m.players:
 		for k in p.lanes:
-			parts.append([k.uid, k.card.id, k.damage, k.shield, k.burn, k.rooted, k.guarding, k.attacked_turn] if k else [])
+			parts.append([k.uid, k.card.id, k.damage, k.shield, k.burn, k.rooted, k.guarding, k.power, k.boost, k.attacked_turn] if k else [])
 	return str(parts)
 
 

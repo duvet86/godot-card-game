@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CardData" load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/bramblewall.glb" id="1"]
+[ext_resource type="Script" path="res://scripts/data/move_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/pictures/bramblewall.png" id="3"]
+[ext_resource type="Script" path="res://scripts/data/card_data.gd" id="4"]
+
+[resource]
+script = ExtResource("4")
+name = "Bramble Wall"
+kind = 2
+cost = 1
+model = ExtResource("1")
+picture = ExtResource("3")
+element = 0
+form = 0
+evolves_from = ""
+health = 0
+moves = Array[ExtResource("2")]([])
+effect = 16
+target = 0
+text = "Your creature here gets Shield 4 before the hit."

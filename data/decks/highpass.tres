@@ -7,21 +7,24 @@ script = ExtResource("1")
 name = "High Pass"
 about = "Hits several lanes at once"
 cards = {
+"fangs": 1,
+"mirrorpool": 1,
+"sparkleech": 1,
 "kindred": 2,
 "secondwind": 1,
 "oil": 1,
 "ward": 1,
 "slamgate": 1,
 "whiffin": 3,
-"billowick": 2,
+"billowick": 1,
 "tempestral": 1,
 "kitelet": 3,
 "skysnag": 2,
 "galehook": 1,
 "cairnip": 3,
-"waymarker": 2,
+"waymarker": 1,
 "monolode": 1,
 "shardle": 3,
-"druzejaw": 2,
+"druzejaw": 1,
 "geodrake": 1
 }

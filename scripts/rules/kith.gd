@@ -12,6 +12,10 @@ var burn := 0
 var rooted := false
 var rooted_until := 0
 var guarding := false
+## One of CardData.POWERS, or NONE.
+var power := CardData.Effect.NONE
+## Extra damage for its next attack, from Infuse.
+var boost := 0
 var played_turn := 0
 var evolved_turn := 0
 var attacked_turn := 0
@@ -32,6 +36,8 @@ func copy() -> Kith:
 	k.rooted = rooted
 	k.rooted_until = rooted_until
 	k.guarding = guarding
+	k.power = power
+	k.boost = boost
 	k.played_turn = played_turn
 	k.evolved_turn = evolved_turn
 	k.attacked_turn = attacked_turn

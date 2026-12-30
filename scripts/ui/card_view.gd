@@ -24,7 +24,7 @@ func show_card(new_card: CardData) -> void:
 	%Picture.texture = card.picture
 	%Health.text = "%d HP" % card.health if card.is_creature() else ""
 	match card.kind:
-		CardData.Kind.CHARM: %Type.text = "Charm"
+		CardData.Kind.CHARM: %Type.text = "Power charm" if card.is_power() else "Charm"
 		CardData.Kind.TRAP: %Type.text = "Trap, set face down"
 		_: %Type.text = "From " + Cards.find(card.evolves_from).name if card.evolves_from else card.element_name()
 	%Text.text = card.text
@@ -45,14 +45,14 @@ func show_card(new_card: CardData) -> void:
 	%Paper.add_theme_stylebox_override("panel", _paper)
 
 
-## `reason` is a short badge saying why the card can't be used, or "".
+## `reason` is a short badge saying why the card can't be used, or that it can only infuse, or "".
 ## Only cards in your hand are outlined or greyed out.
 func set_state(can_play: bool, chosen: bool, reason := "") -> void:
 	playable = can_play
 	%Reason.text = reason
 	%Reason.visible = reason != ""
 	%Chosen.visible = chosen
-	%Ready.visible = hand_index >= 0 and can_play and not chosen
+	%Ready.visible = hand_index >= 0 and can_play and not chosen and reason == ""
 	_grey_out(hand_index >= 0 and not can_play, 0.0 if chosen else SINK)
 
 

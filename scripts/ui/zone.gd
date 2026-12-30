@@ -74,7 +74,7 @@ func show_target(action: Dictionary) -> void:
 	_target_action = action
 	%Target.visible = not action.is_empty()
 	if %Target.visible:
-		%TargetLabel.text = {play = "Place here", set = "Set trap", evolve = "Evolve", charm = "Use here",
+		%TargetLabel.text = {play = "Place here", set = "Set trap", evolve = "Evolve", charm = "Use here", infuse = "Infuse: +%d damage" % MatchState.INFUSE_DAMAGE,
 				shift = "Swap with %s" % _kith.card.name if _kith else "Move here"}[action.type]
 
 
@@ -104,6 +104,10 @@ func refresh(m: MatchState, actions: Array[Dictionary]) -> void:
 		return
 
 	if kith.guarding: _tag("Guarding", &"TagBright", "Takes half damage, and costs no health if knocked out.")
+	if kith.power:
+		var card := Cards.with_power(kith.power)
+		_tag(card.name, &"TagBright", card.text)
+	if kith.boost: _tag("Infused +%d" % kith.boost, &"TagHot", "Its next attack does %d more damage." % kith.boost)
 	if kith.shield: _tag("Shield %d" % kith.shield, &"Tag", MoveData.TERMS.Shield)
 	if kith.burn: _tag("Burn %d" % kith.burn, &"TagHot", MoveData.TERMS.Burn)
 	if kith.rooted: _tag("Rooted", &"Tag", MoveData.TERMS.Root)

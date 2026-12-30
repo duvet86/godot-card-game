@@ -23,6 +23,14 @@ func find(id: String) -> CardData:
 	return all.get(id)
 
 
+## The charm that gives this power.
+func with_power(power: CardData.Effect) -> CardData:
+	for card: CardData in all.values():
+		if card.effect == power:
+			return card
+	return null
+
+
 ## Every line of creatures that evolve into each other, as ids from first form to last.
 func evolution_lines() -> Array[Array]:
 	var evolving := {}

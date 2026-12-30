@@ -62,12 +62,12 @@ func _creature(uid: int, side: int) -> Dictionary:
 	return _creatures.get_or_add(uid, {side = side, card = "", damage = 0, knockouts = 0})
 
 
-## Gives a creature its share. Damage from traps and charms belongs to nobody.
+## Gives a creature its share. Damage from traps, thorns and charms belongs to nobody.
 func _credit(attacker: int, e: Dictionary, what: String, amount: int) -> void:
 	var by := attacker
 	if e.cause == "burn":
 		by = _burned_by.get(e.uid, 0)
-	elif e.cause == "trap":
+	elif e.cause in ["trap", "thorns"]:
 		by = 0
 	if by:
 		_creatures[by][what] += amount

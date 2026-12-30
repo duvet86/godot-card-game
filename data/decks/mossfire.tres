@@ -7,21 +7,24 @@ script = ExtResource("1")
 name = "Mossfire"
 about = "Good first deck: hits hard and heals"
 cards = {
+"fangs": 1,
+"emberbrand": 1,
+"bramblewall": 1,
 "kindred": 2,
 "broth": 1,
 "kettle": 1,
 "spikepit": 1,
 "tripwire": 1,
 "stumplet": 3,
-"fernarch": 2,
+"fernarch": 1,
 "eldergrove": 1,
 "burrlo": 3,
 "thistlemaw": 2,
 "briarmaw": 1,
 "grittle": 3,
-"stokejaw": 2,
+"stokejaw": 1,
 "forgemaw": 1,
 "sootle": 3,
-"kilnmoth": 2,
+"kilnmoth": 1,
 "ashmantle": 1
 }

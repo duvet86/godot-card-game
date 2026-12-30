@@ -4,6 +4,7 @@ extends RefCounted
 ##
 ## An action is a Dictionary with a "type" and whichever of these it needs:
 ##   play / evolve / set  {hand, lane}      charm  {hand, lane} or {hand}
+##   infuse {hand, lane}: gives up a creature card to strengthen a creature's next attack
 ##   attack {lane, move}  guard {lane}      shift  {lane, to}      end {}
 ## Ask legal_actions() what is allowed, then pass one to apply().
 
@@ -14,6 +15,12 @@ const HAND_LIMIT := 9
 const START_SPARK := 2
 const MAX_SPARK := 8
 const ELEMENT_BONUS := 2
+const INFUSE_COST := 1
+const INFUSE_DAMAGE := 2
+const FANGS_DAMAGE := 1
+const THORNS_DAMAGE := 2
+const BRAND_BURN := 2
+const REGROW_HEAL := 2
 
 var turn := 0
 var active := 0
@@ -73,9 +80,9 @@ func copy() -> MatchState:
 func fingerprint() -> int:
 	var parts := [turn, active, winner, _rng]
 	for p in players:
-		parts.append([p.health, p.spark, p.spark_cap, p.fatigue, p.shifted, p.ebbed, p.deck, p.hand, p.discard, p.traps])
+		parts.append([p.health, p.spark, p.spark_cap, p.fatigue, p.shifted, p.infused, p.ebbed, p.deck, p.hand, p.discard, p.traps])
 		for k in p.lanes:
-			parts.append([k.card.id, k.forms, k.damage, k.shield, k.burn, k.rooted, k.rooted_until, k.guarding,
+			parts.append([k.card.id, k.forms, k.damage, k.shield, k.burn, k.rooted, k.rooted_until, k.guarding, k.power, k.boost,
 					k.played_turn, k.evolved_turn, k.attacked_turn] if k else [])
 	return str(parts).hash()
 
@@ -94,7 +101,9 @@ func restore(earlier: MatchState) -> void:
 ## Damage `attacker` would do with a move. With nobody in the way, half of it (rounded up)
 ## reaches the other player's health.
 static func attack_damage(attacker: Kith, move: int, defender: Kith) -> int:
-	var base := attacker.card.moves[move].damage
+	var base := attacker.card.moves[move].damage + attacker.boost
+	if attacker.power == CardData.Effect.FANGS:
+		base += FANGS_DAMAGE
 	if attacker.card.moves[move].ram:
 		base += attacker.shield
 	if defender == null:
@@ -138,6 +147,12 @@ func legal_actions() -> Array[Dictionary]:
 				elif card.form > 1 and k and k.card.id == card.evolves_from \
 						and k.played_turn < turn and k.evolved_turn != turn:
 					out.append({type = "evolve", hand = hand, lane = lane})
+	if not me.infused and me.spark >= INFUSE_COST:
+		for hand in me.hand.size():
+			if Cards.find(me.hand[hand]).is_creature():
+				for lane in LANES:
+					if me.lanes[lane] and me.lanes[lane].boost == 0:
+						out.append({type = "infuse", hand = hand, lane = lane})
 
 	for lane in LANES:
 		var k := me.lanes[lane]
@@ -189,6 +204,15 @@ func apply(action: Dictionary) -> bool:
 			events.append({type = "evolve", side = active, lane = action.lane, card = card.id})
 		"charm":
 			_use_charm(_take_from_hand(action.hand), action.get("lane", -1))
+		"infuse":
+			var id: String = me.hand.pop_at(action.hand)
+			var k := me.lanes[action.lane]
+			me.discard.append(id)
+			me.spark -= INFUSE_COST
+			me.infused = true
+			k.boost = INFUSE_DAMAGE
+			_say("%s gave up %s to infuse %s." % [me.name, Cards.find(id).name, k.card.name])
+			events.append({type = "infuse", side = active, lane = action.lane})
 		"shift":
 			var k := me.lanes[action.lane]
 			me.lanes[action.lane] = me.lanes[action.to]
@@ -216,6 +240,8 @@ func _take_from_hand(index: int) -> CardData:
 
 
 func _charm_works(card: CardData, on: Kith) -> bool:
+	if card.is_power():
+		return on.power != card.effect
 	match card.effect:
 		CardData.Effect.HEAL: return on.damage > 0 or on.burn > 0 or on.rooted
 		CardData.Effect.REFRESH: return on.attacked_turn == turn
@@ -234,6 +260,8 @@ func _use_charm(card: CardData, lane: int) -> void:
 	var on: Kith = null
 	if lane >= 0:
 		on = players[active if card.target == CardData.Target.ALLY else 1 - active].lanes[lane]
+	if card.is_power():
+		on.power = card.effect
 	match card.effect:
 		CardData.Effect.HEAL:
 			on.damage = maxi(0, on.damage - 5)
@@ -268,8 +296,9 @@ func _attack(lane: int, move_index: int) -> void:
 	var amount := attack_damage(attacker, move_index, target)
 	me.spark -= move.cost
 	attacker.attacked_turn = turn
+	attacker.boost = 0
 	events.append({type = "attack", side = side, lane = lane, uid = attacker.uid, card = attacker.card.id, element = attacker.card.element, move = move_index})
-	if _spring_trap(lane):
+	if _spring_trap(lane, amount):
 		return
 
 	# Element effects are only reported when they make a difference.
@@ -279,7 +308,7 @@ func _attack(lane: int, move_index: int) -> void:
 		events.append({type = "stoke", side = other, lane = lane})
 	if target:
 		_say("%s: %s used %s on %s for %d." % [me.name, attacker.card.name, move.name, target.card.name, amount])
-		_burn(target, move.burn, attacker.uid)
+		_burn(target, maxi(move.burn, BRAND_BURN if attacker.power == CardData.Effect.BRAND else 0), attacker.uid)
 		if move.root:
 			target.rooted = true
 		_hurt(other, lane, amount)
@@ -306,16 +335,23 @@ func _attack(lane: int, move_index: int) -> void:
 		events.append({type = "ebb", side = other, amount = move.ebb})
 	if move.draw and winner == -1:
 		_draw(side, move.draw)
+	if target and target.power == CardData.Effect.THORNS and winner == -1:
+		_say("%s: Thorn Coat hurt %s." % [players[other].name, attacker.card.name])
+		_hurt(side, lane, THORNS_DAMAGE, "thorns")
 
 
-## Springs the defender's trap in this lane. Returns true if the attack is stopped.
-func _spring_trap(lane: int) -> bool:
+## Springs the defender's trap in this lane, for an attack about to do `amount` damage.
+## Returns true if the attack is stopped.
+func _spring_trap(lane: int, amount: int) -> bool:
 	var defender := players[1 - active]
 	var id := defender.traps[lane]
 	if id == "":
 		return false
 	var attacker := players[active].lanes[lane]
 	var card := Cards.find(id)
+	# It protects a creature, so it waits until there is one.
+	if card.effect == CardData.Effect.WALL and defender.lanes[lane] == null:
+		return false
 	defender.traps[lane] = ""
 	defender.discard.append(id)
 	events.append({type = "trap", side = 1 - active, lane = lane, card = id})
@@ -323,6 +359,15 @@ func _spring_trap(lane: int) -> bool:
 	match card.effect:
 		CardData.Effect.BURN:
 			_burn(attacker, 3, 0)
+		CardData.Effect.WALL:
+			defender.lanes[lane].shield += 4
+		CardData.Effect.LEECH:
+			if players[active].ebbed < 2:
+				players[active].ebbed = 2
+				events.append({type = "ebb", side = active, amount = 2})
+		CardData.Effect.MIRROR:
+			_hurt(active, lane, ceili(amount / 2.0), "trap")
+			return players[active].lanes[lane] == null or winner != -1
 		CardData.Effect.TRIP:
 			# Roots clear at the end of the owner's turn, so this one is held over to the next.
 			attacker.rooted = true
@@ -343,7 +388,7 @@ func _burn(on: Kith, amount: int, by: int) -> void:
 		events.append({type = "burn", uid = on.uid, by = by})
 
 
-## `cause` is "attack", "burn", "trap" or "charm".
+## `cause` is "attack", "burn", "trap", "thorns" or "charm".
 func _hurt(side: int, lane: int, amount: int, cause := "attack") -> void:
 	var p := players[side]
 	var k := p.lanes[lane]
@@ -397,12 +442,18 @@ func _start_turn() -> void:
 	p.spark_cap = mini(MAX_SPARK, p.spark_cap + 1)
 	p.spark = maxi(0, p.spark_cap - p.ebbed)
 	if p.ebbed:
-		_say("%s: Ebb, %d less spark this turn." % [p.name, p.ebbed])
+		_say("%s: %d less spark this turn." % [p.name, p.ebbed])
 		p.ebbed = 0
 	p.shifted = false
-	for k in p.lanes:
-		if k:
-			k.guarding = false
+	p.infused = false
+	for lane in LANES:
+		var k := p.lanes[lane]
+		if k == null:
+			continue
+		k.guarding = false
+		if k.power == CardData.Effect.REGROW and k.damage:
+			events.append({type = "regrow", side = active, lane = lane, amount = mini(k.damage, REGROW_HEAL)})
+			k.damage = maxi(0, k.damage - REGROW_HEAL)
 	if turn > 1:
 		_draw(active, 1)
 

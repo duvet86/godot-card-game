@@ -7,20 +7,23 @@ script = ExtResource("1")
 name = "Embergust"
 about = "Burns enemies and draws extra cards"
 cards = {
+"emberbrand": 1,
+"fangs": 1,
+"mirrorpool": 1,
 "kindred": 2,
 "spikepit": 1,
 "kettle": 1,
 "emberjar": 2,
 "grittle": 3,
-"stokejaw": 2,
+"stokejaw": 1,
 "forgemaw": 1,
 "sootle": 3,
 "kilnmoth": 2,
 "ashmantle": 1,
 "whiffin": 3,
-"billowick": 2,
+"billowick": 1,
 "tempestral": 1,
 "kitelet": 3,
-"skysnag": 2,
+"skysnag": 1,
 "galehook": 1
 }

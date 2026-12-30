@@ -19,6 +19,9 @@ var _squash: Tween
 @onready var vines: Node3D = %Vines
 @onready var fire: Node3D = %Fire
 @onready var wall: MeshInstance3D = %Wall
+## A small copy of the card that gave it its power.
+@onready var emblem: ModelAnimator = %Emblem
+@onready var glow: Node3D = %Glow
 
 
 func arrive(kith: Kith, on_side: int, on_lane: int, at: Vector3) -> void:
@@ -44,6 +47,10 @@ func show_state(kith: Kith) -> void:
 	vines.visible = kith.rooted
 	fire.visible = kith.burn > 0
 	wall.visible = kith.guarding
+	glow.visible = kith.boost > 0
+	emblem.visible = kith.power != CardData.Effect.NONE
+	if emblem.visible:
+		emblem.card = Cards.with_power(kith.power)
 
 
 func attack(impact: float) -> void:

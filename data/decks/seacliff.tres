@@ -7,20 +7,23 @@ script = ExtResource("1")
 name = "Seacliff"
 about = "Tough creatures with shields"
 cards = {
+"thorncoat": 1,
+"deeproots": 1,
+"bramblewall": 1,
 "kindred": 2,
 "ward": 2,
 "oil": 1,
 "slamgate": 1,
 "cairnip": 3,
-"waymarker": 2,
+"waymarker": 1,
 "monolode": 1,
 "shardle": 3,
 "druzejaw": 2,
 "geodrake": 1,
 "dunkit": 3,
-"brinebell": 2,
+"brinebell": 1,
 "fathomoor": 1,
 "clingle": 3,
-"barnacrag": 2,
+"barnacrag": 1,
 "tidebastion": 1
 }
