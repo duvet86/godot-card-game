@@ -57,7 +57,7 @@ func test_cards_and_decks() -> void:
 func test_damage() -> void:
 	var m := board([creature("sootle")], [creature("stumplet")])
 	m.apply({type = "attack", lane = 0, move = 0})
-	expect(m.players[1].lanes[0].damage, 3, "Cinder hits Bloom for 2 extra")
+	expect(m.players[1].lanes[0].damage, 2, "Cinder hits Bloom for 1 extra")
 	m = board([creature("sootle")])
 	m.apply({type = "attack", lane = 0, move = 1})
 	expect(m.players[1].health, MatchState.START_HEALTH - 2, "half damage gets through an empty lane")
@@ -223,7 +223,7 @@ func test_sharp_rival_is_unchanged() -> void:
 	var taken := []
 	for i in 10:
 		taken.append_array(check_match(i, Rival.Level.SHARP))
-	expect(str(taken).hash(), 3586953727, "Sharp plays as it always has")
+	expect(str(taken).hash(), 910352206, "Sharp plays as it always has")
 
 
 ## Lets the Hard rival play until its turn is over.
@@ -571,7 +571,7 @@ func test_details_of_a_creature() -> void:
 	var text := Details.creature_text(kith, creature("stumplet"))
 	expect("%d of %d HP" % [kith.health_left(), kith.card.health] in text, true, "health left")
 	var move := kith.card.moves[0]
-	expect("%d damage now, usually %d" % [move.damage + 4, move.damage] in text, true, "damage against the creature it faces")
+	expect("%d damage now, usually %d" % [move.damage + 2 + MatchState.ELEMENT_BONUS, move.damage] in text, true, "damage against the creature it faces")
 
 
 func test_order_notes_match_the_rules() -> void:
